@@ -55,7 +55,7 @@ jobs:
         run: |
           git archive --format=zip --prefix=estro-consent/ HEAD -o estro-consent.zip
           unzip -l estro-consent.zip
-          ! unzip -l estro-consent.zip | grep -qE 'estro-consent/(\.github|docs|tests)/'
+          ! unzip -l estro-consent.zip | grep -qE 'estro-consent/(\.github|\.wordpress-org|docs|tests)/'
 
       - name: Publish GitHub Release
         env:

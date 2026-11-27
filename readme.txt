@@ -40,6 +40,12 @@ Yes, it is built specifically for Core Web Vitals and full-page caching. Consent
 = How do I update the policy and ask visitors again? =
 Increment **Consent version** in **Settings -> Estro Consent** and save. Any visitor with an older cookie version will be prompted again automatically.
 
+== Screenshots ==
+
+1. Estro Consent settings page with starter presets and real-time live preview.
+2. Floating LGPD/GDPR cookie consent banner rendered on the frontend.
+3. Accessible native HTML5 `<dialog>` preferences modal with Necessary, Analytics, and Marketing categories.
+
 == Changelog ==
 
 = 1.0.0 =
