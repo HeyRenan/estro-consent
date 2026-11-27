@@ -302,7 +302,10 @@ final class ConsentRenderer
                 aria-label="<?php echo esc_attr($reopenLabel); ?>"
                 hidden
             >
-                <?php echo $this->shieldSvg(); ?>
+                <svg class="estro-consent__reopen-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
                 <span><?php echo esc_html($reopenLabel); ?></span>
             </button>
         <?php endif; ?>
@@ -331,13 +334,5 @@ final class ConsentRenderer
             '<button type="button" class="estro-consent__manage-link" data-estro-consent-open>%s</button>',
             esc_html($label)
         );
-    }
-
-    private function shieldSvg(): string
-    {
-        return '<svg class="estro-consent__reopen-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'
-            . '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
-            . '<path d="m9 12 2 2 4-4"/>'
-            . '</svg>';
     }
 }
