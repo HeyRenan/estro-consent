@@ -1,0 +1,29 @@
+{
+  "name": "heyrenan/estro-consent",
+  "description": "Lightweight, zero-dependency LGPD/GDPR cookie banner with live preview, WCAG auto-contrast, native dialog preferences, and Google Consent Mode v2.",
+  "type": "wordpress-plugin",
+  "license": "GPL-2.0-or-later",
+  "homepage": "https://github.com/HeyRenan/estro-consent",
+  "keywords": [
+    "estro",
+    "wordpress",
+    "wordpress-plugin",
+    "lgpd",
+    "gdpr",
+    "cookies",
+    "consent-mode"
+  ],
+  "authors": [
+    {
+      "name": "Renan Cordeiro",
+      "homepage": "https://github.com/HeyRenan"
+    }
+  ],
+  "support": {
+    "issues": "https://github.com/HeyRenan/estro-consent/issues",
+    "source": "https://github.com/HeyRenan/estro-consent"
+  },
+  "require": {
+    "php": ">=8.1"
+  }
+}
