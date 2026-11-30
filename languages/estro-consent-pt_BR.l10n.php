@@ -32,6 +32,7 @@ return [
         'Banner position'                                               => 'Posição do aviso',
         'Banner title'                                                  => 'Título do aviso',
         'We respect your privacy'                                       => 'Respeitamos a sua privacidade',
+        'We use cookies to improve your experience, measure traffic, and personalize content.' => 'Usamos cookies para melhorar sua experiência, medir o tráfego e personalizar o conteúdo.',
         'Banner message'                                                => 'Mensagem do aviso',
         'Policy link label'                                             => 'Texto do link de política',
         'Privacy Policy'                                                => 'Política de Privacidade',

@@ -22,37 +22,39 @@ final class Options
      */
     public static function defaults(): array
     {
-        $defaults = [
+        $base = [
             'enabled'           => true,
             'layout'            => 'card',
             'position'          => 'bottom-left',
             'bg_color'          => '#ffffff',
             'accent_color'      => '#0f172a',
             'radius'            => 8,
-            'title'             => 'We respect your privacy',
-            'description'       => 'We use cookies to improve your experience, measure traffic, and personalize content.',
-            'accept_label'      => 'Accept all',
-            'reject_label'      => 'Reject non-essential',
-            'prefs_label'       => 'Preferences',
-            'save_label'        => 'Save preferences',
-            'policy_label'      => 'Privacy Policy',
+            'title'             => '',
+            'description'       => '',
+            'accept_label'      => '',
+            'reject_label'      => '',
+            'prefs_label'       => '',
+            'save_label'        => '',
+            'policy_label'      => '',
             'policy_url'        => '',
             'analytics_enabled' => true,
-            'analytics_desc'    => 'Helps us understand how visitors interact with the site.',
+            'analytics_desc'    => '',
             'marketing_enabled' => true,
-            'marketing_desc'    => 'Used to deliver relevant ads and measure campaign results.',
+            'marketing_desc'    => '',
             'gcm_enabled'       => true,
             'show_reject'       => true,
             'show_reopen'       => true,
             'reopen_position'   => 'left',
-            'reopen_label'      => 'Cookie settings',
+            'reopen_label'      => '',
             'cookie_days'       => 180,
             'consent_version'   => 1,
             'hide_for_logged'   => false,
             'custom_css'        => '',
         ];
 
-        return (array) apply_filters('estro_consent_defaults', $defaults);
+        $filtered = apply_filters('estro_consent_defaults', $base);
+
+        return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
 
     /**
@@ -66,7 +68,11 @@ final class Options
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
         $filtered = apply_filters('estro_consent_options', $options);
 
-        return is_array($filtered) ? self::sanitize($filtered) : $options;
+        if (is_array($filtered) && $filtered !== $options) {
+            return self::sanitize($filtered);
+        }
+
+        return $options;
     }
 
     /**
@@ -101,7 +107,7 @@ final class Options
         $consentVersion = self::clampInt($input['consent_version'] ?? null, 1, 999, (int) $defaults['consent_version']);
 
         return [
-            'enabled'           => !empty($input['enabled']),
+            'enabled'           => array_key_exists('enabled', $input) ? !empty($input['enabled']) : (bool) $defaults['enabled'],
             'layout'            => $layout,
             'position'          => $position,
             'bg_color'          => self::normalizeHex(self::scalarString($input['bg_color'] ?? null), (string) $defaults['bg_color']),
@@ -115,18 +121,18 @@ final class Options
             'save_label'        => self::sanitizeText($input['save_label'] ?? null, 40),
             'policy_label'      => self::sanitizeText($input['policy_label'] ?? null, 40),
             'policy_url'        => self::sanitizePolicyUrl(self::scalarString($input['policy_url'] ?? null)),
-            'analytics_enabled' => !empty($input['analytics_enabled']),
+            'analytics_enabled' => array_key_exists('analytics_enabled', $input) ? !empty($input['analytics_enabled']) : (bool) $defaults['analytics_enabled'],
             'analytics_desc'    => self::sanitizeText($input['analytics_desc'] ?? null, 200),
-            'marketing_enabled' => !empty($input['marketing_enabled']),
+            'marketing_enabled' => array_key_exists('marketing_enabled', $input) ? !empty($input['marketing_enabled']) : (bool) $defaults['marketing_enabled'],
             'marketing_desc'    => self::sanitizeText($input['marketing_desc'] ?? null, 200),
-            'gcm_enabled'       => !empty($input['gcm_enabled']),
-            'show_reject'       => !empty($input['show_reject']),
-            'show_reopen'       => !empty($input['show_reopen']),
+            'gcm_enabled'       => array_key_exists('gcm_enabled', $input) ? !empty($input['gcm_enabled']) : (bool) $defaults['gcm_enabled'],
+            'show_reject'       => array_key_exists('show_reject', $input) ? !empty($input['show_reject']) : (bool) $defaults['show_reject'],
+            'show_reopen'       => array_key_exists('show_reopen', $input) ? !empty($input['show_reopen']) : (bool) $defaults['show_reopen'],
             'reopen_position'   => $reopenPosition,
             'reopen_label'      => self::sanitizeText($input['reopen_label'] ?? null, 40),
             'cookie_days'       => $cookieDays,
             'consent_version'   => $consentVersion,
-            'hide_for_logged'   => !empty($input['hide_for_logged']),
+            'hide_for_logged'   => array_key_exists('hide_for_logged', $input) ? !empty($input['hide_for_logged']) : (bool) $defaults['hide_for_logged'],
             'custom_css'        => self::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
@@ -154,18 +160,61 @@ final class Options
      */
     public static function sanitizeCss(string $css): string
     {
-        $clean = wp_strip_all_tags($css);
-        $clean = (string) preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
-        $clean = str_replace(['<', '>'], '', $clean);
+        $clean = mb_substr($css, 0, 10000);
+        $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/<\/?\s*(?:style|script)\b[^>]*>/i', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $stripped = preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
+        if (is_string($stripped)) {
+            $clean = $stripped;
+        }
+        $clean = str_replace('<', '', $clean);
 
         $pattern = '/<\/?\s*style|javascript\s*:|vbscript\s*:|data\s*:|expression\s*\(|@import\b|-moz-binding\s*:|behavior\s*:/i';
 
+        $decoded = self::decodeCssEscapes($clean);
+        if ($decoded !== $clean && preg_match($pattern, $decoded) === 1) {
+            $clean = $decoded;
+        }
+
         do {
             $previous = $clean;
-            $clean = (string) preg_replace($pattern, '', $clean);
+            $result = preg_replace($pattern, '', $clean);
+            if (!is_string($result)) {
+                break;
+            }
+            $clean = $result;
         } while ($clean !== $previous);
 
         return trim($clean);
+    }
+
+    private static function decodeCssEscapes(string $css): string
+    {
+        $decoded = preg_replace_callback(
+            '/\\\\([0-9a-fA-F]{1,6})\s?/',
+            static function (array $m): string {
+                $code = (int) hexdec($m[1]);
+                if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
+                    $char = mb_chr($code, 'UTF-8');
+                    if (is_string($char)) {
+                        return $char;
+                    }
+                }
+                return '';
+            },
+            $css
+        );
+
+        $step = is_string($decoded) ? $decoded : $css;
+        $unslashed = preg_replace('/\\\\([^\r\n])/', '$1', $step);
+
+        return is_string($unslashed) ? $unslashed : $step;
     }
 
     /**
@@ -218,7 +267,16 @@ final class Options
 
     private static function clampInt(mixed $value, int $min, int $max, int $fallback): int
     {
-        $int = is_scalar($value) ? absint($value) : $fallback;
+        if (!is_scalar($value)) {
+            return $fallback;
+        }
+
+        $str = trim((string) $value);
+        if ($str === '' || !is_numeric($str)) {
+            return $fallback;
+        }
+
+        $int = (int) $str;
 
         return max($min, min($max, $int));
     }
@@ -230,7 +288,12 @@ final class Options
 
     private static function normalizeHex(string $value, string $fallback): string
     {
-        $sanitized = sanitize_hex_color(trim($value));
+        $trimmed = trim($value);
+        if ($trimmed !== '' && preg_match('/^([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $trimmed) === 1) {
+            $trimmed = '#' . $trimmed;
+        }
+
+        $sanitized = sanitize_hex_color($trimmed);
 
         if (!is_string($sanitized) || $sanitized === '') {
             return $fallback;

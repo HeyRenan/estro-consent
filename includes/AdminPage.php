@@ -152,9 +152,21 @@ final class AdminPage
         }
 
         $options = Options::get();
+        $presets = self::presets();
         $sitePrivacyUrl = (string) get_privacy_policy_url();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after nonce-verified redirect.
-        $isReset = isset($_GET['reset']) && sanitize_key((string) wp_unslash($_GET['reset'])) === '1';
+        $isReset = isset($_GET['reset']) && is_string($_GET['reset']) && sanitize_key(wp_unslash($_GET['reset'])) === '1';
+
+        $defaultTitle = __('We respect your privacy', 'estro-consent');
+        $defaultDescription = __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent');
+        $defaultAccept = __('Accept all', 'estro-consent');
+        $defaultReject = __('Reject non-essential', 'estro-consent');
+        $defaultPrefs = __('Preferences', 'estro-consent');
+        $defaultSave = __('Save preferences', 'estro-consent');
+        $defaultPolicy = __('Privacy Policy', 'estro-consent');
+        $defaultAnalyticsDesc = __('Helps us understand how visitors interact with the site.', 'estro-consent');
+        $defaultMarketingDesc = __('Used to deliver relevant ads and measure campaign results.', 'estro-consent');
+        $defaultReopen = __('Cookie settings', 'estro-consent');
 
         $layoutLabels = [
             'card'    => __('Floating card', 'estro-consent'),
@@ -203,9 +215,9 @@ final class AdminPage
 
                         <section class="eco-card">
                             <h2><?php esc_html_e('Quick Presets', 'estro-consent'); ?></h2>
-                            <div class="eco-presets" data-presets="<?php echo esc_attr((string) wp_json_encode(self::presets())); ?>">
-                                <?php foreach (self::presets() as $presetSlug => $preset) : ?>
-                                    <button type="button" class="eco-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>">
+                            <div class="eco-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+                                <?php foreach ($presets as $presetSlug => $preset) : ?>
+                                    <button type="button" class="eco-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
                                         <span class="eco-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['accent_color']); ?>;" aria-hidden="true"></span>
                                         <span><?php echo esc_html((string) $preset['label']); ?></span>
                                     </button>
@@ -218,6 +230,7 @@ final class AdminPage
 
                             <div class="eco-toggles eco-field">
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[enabled]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_enabled"
@@ -285,6 +298,7 @@ final class AdminPage
                                     name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[description]"
                                     rows="3"
                                     class="eco-textarea"
+                                    placeholder="<?php echo esc_attr($defaultDescription); ?>"
                                     maxlength="360"
                                 ><?php echo esc_textarea((string) $options['description']); ?></textarea>
                             </div>
@@ -389,6 +403,7 @@ final class AdminPage
 
                             <div class="eco-toggles eco-field">
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reject]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_show_reject"
@@ -410,6 +425,7 @@ final class AdminPage
                                         class="eco-input"
                                         name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[accept_label]"
                                         value="<?php echo esc_attr((string) $options['accept_label']); ?>"
+                                        placeholder="<?php echo esc_attr($defaultAccept); ?>"
                                         maxlength="40"
                                     >
                                 </div>
@@ -422,6 +438,7 @@ final class AdminPage
                                         class="eco-input"
                                         name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[reject_label]"
                                         value="<?php echo esc_attr((string) $options['reject_label']); ?>"
+                                        placeholder="<?php echo esc_attr($defaultReject); ?>"
                                         maxlength="40"
                                     >
                                 </div>
@@ -434,6 +451,7 @@ final class AdminPage
                                         class="eco-input"
                                         name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[prefs_label]"
                                         value="<?php echo esc_attr((string) $options['prefs_label']); ?>"
+                                        placeholder="<?php echo esc_attr($defaultPrefs); ?>"
                                         maxlength="40"
                                     >
                                 </div>
@@ -446,6 +464,7 @@ final class AdminPage
                                         class="eco-input"
                                         name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[save_label]"
                                         value="<?php echo esc_attr((string) $options['save_label']); ?>"
+                                        placeholder="<?php echo esc_attr($defaultSave); ?>"
                                         maxlength="40"
                                     >
                                 </div>
@@ -457,6 +476,7 @@ final class AdminPage
 
                             <div class="eco-toggles eco-field">
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[gcm_enabled]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_gcm_enabled"
@@ -469,6 +489,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[analytics_enabled]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_analytics_enabled"
@@ -489,12 +510,14 @@ final class AdminPage
                                     class="eco-input"
                                     name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[analytics_desc]"
                                     value="<?php echo esc_attr((string) $options['analytics_desc']); ?>"
+                                    placeholder="<?php echo esc_attr($defaultAnalyticsDesc); ?>"
                                     maxlength="200"
                                 >
                             </div>
 
                             <div class="eco-toggles eco-field">
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[marketing_enabled]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_marketing_enabled"
@@ -515,6 +538,7 @@ final class AdminPage
                                     class="eco-input"
                                     name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[marketing_desc]"
                                     value="<?php echo esc_attr((string) $options['marketing_desc']); ?>"
+                                    placeholder="<?php echo esc_attr($defaultMarketingDesc); ?>"
                                     maxlength="200"
                                 >
                             </div>
@@ -525,6 +549,7 @@ final class AdminPage
 
                             <div class="eco-toggles eco-field">
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reopen]" value="0">
                                     <input
                                         type="checkbox"
                                         id="eco_show_reopen"
@@ -537,6 +562,7 @@ final class AdminPage
                                 </label>
 
                                 <label class="eco-switch">
+                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[hide_for_logged]" value="0">
                                     <input
                                         type="checkbox"
                                         name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[hide_for_logged]"
@@ -573,6 +599,7 @@ final class AdminPage
                                     class="eco-input"
                                     name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[reopen_label]"
                                     value="<?php echo esc_attr((string) $options['reopen_label']); ?>"
+                                    placeholder="<?php echo esc_attr($defaultReopen); ?>"
                                     maxlength="40"
                                 >
                                 <p class="eco-hint"><?php esc_html_e('You can also place [estro_consent_manage] in your footer menu or page.', 'estro-consent'); ?></p>
@@ -686,12 +713,13 @@ final class AdminPage
                                 id="estro-consent-preview"
                                 class="eco-preview"
                                 data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
-                                data-default-title="<?php esc_attr_e('We respect your privacy', 'estro-consent'); ?>"
-                                data-default-accept="<?php esc_attr_e('Accept all', 'estro-consent'); ?>"
-                                data-default-reject="<?php esc_attr_e('Reject non-essential', 'estro-consent'); ?>"
-                                data-default-prefs="<?php esc_attr_e('Preferences', 'estro-consent'); ?>"
-                                data-default-policy="<?php esc_attr_e('Privacy Policy', 'estro-consent'); ?>"
-                                data-default-reopen="<?php esc_attr_e('Cookie settings', 'estro-consent'); ?>"
+                                data-default-title="<?php echo esc_attr($defaultTitle); ?>"
+                                data-default-description="<?php echo esc_attr($defaultDescription); ?>"
+                                data-default-accept="<?php echo esc_attr($defaultAccept); ?>"
+                                data-default-reject="<?php echo esc_attr($defaultReject); ?>"
+                                data-default-prefs="<?php echo esc_attr($defaultPrefs); ?>"
+                                data-default-policy="<?php echo esc_attr($defaultPolicy); ?>"
+                                data-default-reopen="<?php echo esc_attr($defaultReopen); ?>"
                                 data-site-policy="<?php echo esc_url($sitePrivacyUrl); ?>"
                                 data-msg-disabled="<?php esc_attr_e('Banner is currently disabled.', 'estro-consent'); ?>"
                                 aria-hidden="true"
@@ -721,23 +749,23 @@ final class AdminPage
                                 <div id="eco_preview_notice" class="eco-preview-notice" hidden></div>
 
                                 <div id="eco_preview_reopen" class="eco-reopen-preview eco-reopen-preview--<?php echo esc_attr((string) $options['reopen_position']); ?>" <?php echo empty($options['show_reopen']) ? 'hidden' : ''; ?>>
-                                    <span id="eco_preview_reopen_label"><?php echo esc_html((string) $options['reopen_label']); ?></span>
+                                    <span id="eco_preview_reopen_label"><?php echo esc_html((string) ($options['reopen_label'] ?: $defaultReopen)); ?></span>
                                 </div>
 
                                 <div id="eco_preview_banner" class="eco-banner eco-banner--<?php echo esc_attr((string) $options['layout']); ?> eco-banner--<?php echo esc_attr((string) $options['position']); ?>">
                                     <div class="eco-banner__copy">
-                                        <p id="eco_preview_title" class="eco-banner__title"><?php echo esc_html((string) $options['title']); ?></p>
+                                        <p id="eco_preview_title" class="eco-banner__title"><?php echo esc_html((string) ($options['title'] ?: $defaultTitle)); ?></p>
                                         <p class="eco-banner__desc">
-                                            <span id="eco_preview_desc"><?php echo esc_html((string) $options['description']); ?></span>
+                                            <span id="eco_preview_desc"><?php echo esc_html((string) ($options['description'] ?: $defaultDescription)); ?></span>
                                             <span id="eco_preview_policy" class="eco-banner__policy" <?php echo ($options['policy_url'] === '' && $sitePrivacyUrl === '') ? 'hidden' : ''; ?>>
-                                                <?php echo esc_html((string) $options['policy_label']); ?>
+                                                <?php echo esc_html((string) ($options['policy_label'] ?: $defaultPolicy)); ?>
                                             </span>
                                         </p>
                                     </div>
                                     <div class="eco-banner__actions">
-                                        <span id="eco_preview_prefs" class="eco-banner__btn eco-banner__btn--secondary"><?php echo esc_html((string) $options['prefs_label']); ?></span>
-                                        <span id="eco_preview_reject" class="eco-banner__btn eco-banner__btn--secondary" <?php echo empty($options['show_reject']) ? 'hidden' : ''; ?>><?php echo esc_html((string) $options['reject_label']); ?></span>
-                                        <span id="eco_preview_accept" class="eco-banner__btn eco-banner__btn--primary"><?php echo esc_html((string) $options['accept_label']); ?></span>
+                                        <span id="eco_preview_prefs" class="eco-banner__btn eco-banner__btn--secondary"><?php echo esc_html((string) ($options['prefs_label'] ?: $defaultPrefs)); ?></span>
+                                        <span id="eco_preview_reject" class="eco-banner__btn eco-banner__btn--secondary" <?php echo empty($options['show_reject']) ? 'hidden' : ''; ?>><?php echo esc_html((string) ($options['reject_label'] ?: $defaultReject)); ?></span>
+                                        <span id="eco_preview_accept" class="eco-banner__btn eco-banner__btn--primary"><?php echo esc_html((string) ($options['accept_label'] ?: $defaultAccept)); ?></span>
                                     </div>
                                 </div>
                             </div>

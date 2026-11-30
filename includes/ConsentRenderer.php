@@ -45,37 +45,42 @@ final class ConsentRenderer
             return;
         }
 
-        $version = (int) $options['consent_version'];
-        ?>
-<script id="estro-consent-gcm">
-(function(){
-  window.dataLayer = window.dataLayer || [];
-  if (typeof window.gtag !== 'function') {
-    window.gtag = function(){ window.dataLayer.push(arguments); };
-  }
-  var a = 'denied', m = 'denied';
-  try {
-    var match = document.cookie.match(/(?:^|; )estro_consent=([^;]+)/);
-    if (match) {
-      var parsed = JSON.parse(decodeURIComponent(match[1]));
-      if (parsed && Number(parsed.v) === <?php echo (int) $version; ?>) {
-        a = parsed.analytics ? 'granted' : 'denied';
-        m = parsed.marketing ? 'granted' : 'denied';
-      }
-    }
-  } catch (e) {}
-  window.gtag('consent', 'default', {
-    functionality_storage: 'granted',
-    security_storage: 'granted',
-    analytics_storage: a,
-    ad_storage: m,
-    ad_user_data: m,
-    ad_personalization: m,
-    wait_for_update: 500
-  });
-})();
-</script>
-        <?php
+        $version = absint($options['consent_version']);
+        $analyticsAllowed = !empty($options['analytics_enabled']) ? 'true' : 'false';
+        $marketingAllowed = !empty($options['marketing_enabled']) ? 'true' : 'false';
+
+        $script = "(function(){\n"
+            . "  window.dataLayer = window.dataLayer || [];\n"
+            . "  if (typeof window.gtag !== 'function') {\n"
+            . "    window.gtag = function(){ window.dataLayer.push(arguments); };\n"
+            . "  }\n"
+            . "  var a = 'denied', m = 'denied', hasSaved = false;\n"
+            . "  try {\n"
+            . "    var match = document.cookie.match(/(?:^|; )estro_consent=([^;]+)/);\n"
+            . "    if (match) {\n"
+            . "      var parsed = JSON.parse(decodeURIComponent(match[1]));\n"
+            . "      if (parsed && Number(parsed.v) === {$version}) {\n"
+            . "        hasSaved = true;\n"
+            . "        a = ({$analyticsAllowed} && parsed.analytics) ? 'granted' : 'denied';\n"
+            . "        m = ({$marketingAllowed} && parsed.marketing) ? 'granted' : 'denied';\n"
+            . "      }\n"
+            . "    }\n"
+            . "  } catch (e) {}\n"
+            . "  var payload = {\n"
+            . "    functionality_storage: 'granted',\n"
+            . "    security_storage: 'granted',\n"
+            . "    analytics_storage: a,\n"
+            . "    ad_storage: m,\n"
+            . "    ad_user_data: m,\n"
+            . "    ad_personalization: m\n"
+            . "  };\n"
+            . "  if (!hasSaved) {\n"
+            . "    payload.wait_for_update = 500;\n"
+            . "  }\n"
+            . "  window.gtag('consent', 'default', payload);\n"
+            . "})();";
+
+        wp_print_inline_script_tag($script, ['id' => 'estro-consent-gcm']);
     }
 
     public function enqueueAssets(): void
@@ -117,7 +122,7 @@ final class ConsentRenderer
 
         $declarations = '';
         foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop)) {
+            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
                 continue;
             }
             $safeVal = str_replace(['<', '>', '{', '}', ';'], '', Options::sanitizeCss((string) $val));
@@ -161,13 +166,17 @@ final class ConsentRenderer
         $gcm = !empty($options['gcm_enabled']) ? '1' : '0';
 
         $title = trim((string) $options['title']) ?: __('We respect your privacy', 'estro-consent');
-        $description = trim((string) $options['description']);
+        $description = trim((string) $options['description']) ?: __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent');
         $acceptLabel = trim((string) $options['accept_label']) ?: __('Accept all', 'estro-consent');
         $rejectLabel = trim((string) $options['reject_label']) ?: __('Reject non-essential', 'estro-consent');
         $prefsLabel = trim((string) $options['prefs_label']) ?: __('Preferences', 'estro-consent');
         $saveLabel = trim((string) $options['save_label']) ?: __('Save preferences', 'estro-consent');
         $policyLabel = trim((string) $options['policy_label']) ?: __('Privacy Policy', 'estro-consent');
         $reopenLabel = trim((string) $options['reopen_label']) ?: __('Cookie settings', 'estro-consent');
+
+        $cookiePath = (defined('COOKIEPATH') && COOKIEPATH !== '')
+            ? (string) COOKIEPATH
+            : ((string) wp_parse_url(home_url('/'), PHP_URL_PATH) ?: '/');
 
         $rawPolicyUrl = trim((string) $options['policy_url']);
         if ($rawPolicyUrl === '') {
@@ -191,15 +200,17 @@ final class ConsentRenderer
             role="region"
             aria-label="<?php esc_attr_e('Cookie consent', 'estro-consent'); ?>"
             data-estro-consent
+            data-estro-consent-banner
             data-version="<?php echo esc_attr((string) $version); ?>"
             data-days="<?php echo esc_attr((string) $days); ?>"
+            data-cookie-path="<?php echo esc_attr($cookiePath); ?>"
             data-gcm="<?php echo esc_attr($gcm); ?>"
             hidden
         >
             <div class="estro-consent__inner">
                 <div class="estro-consent__content">
                     <p class="estro-consent__title"><?php echo esc_html($title); ?></p>
-                    <?php if ($description !== '') : ?>
+                    <?php if ($description !== '' || $policyUrl !== '') : ?>
                         <p class="estro-consent__desc">
                             <?php echo esc_html($description); ?>
                             <?php if ($policyUrl !== '') : ?>
@@ -207,12 +218,6 @@ final class ConsentRenderer
                                     <?php echo esc_html($policyLabel); ?>
                                 </a>
                             <?php endif; ?>
-                        </p>
-                    <?php elseif ($policyUrl !== '') : ?>
-                        <p class="estro-consent__desc">
-                            <a class="estro-consent__policy" href="<?php echo esc_url($policyUrl); ?>" target="_blank" rel="noopener noreferrer">
-                                <?php echo esc_html($policyLabel); ?>
-                            </a>
                         </p>
                     <?php endif; ?>
                 </div>
@@ -252,41 +257,53 @@ final class ConsentRenderer
                     </div>
 
                     <?php if ($analyticsEnabled) : ?>
-                        <label class="estro-consent__cat estro-consent__cat--toggle">
+                        <div class="estro-consent__cat estro-consent__cat--toggle">
                             <div class="estro-consent__cat-info">
-                                <strong><?php esc_html_e('Analytics', 'estro-consent'); ?></strong>
-                                <p><?php echo esc_html($analyticsDesc); ?></p>
+                                <strong id="estro-consent-cat-analytics-label"><?php esc_html_e('Analytics', 'estro-consent'); ?></strong>
+                                <p id="estro-consent-cat-analytics-desc"><?php echo esc_html($analyticsDesc); ?></p>
                             </div>
-                            <span class="estro-consent__switch">
-                                <input type="checkbox" data-estro-cat="analytics">
+                            <label class="estro-consent__switch" for="estro-consent-cat-analytics">
+                                <input
+                                    type="checkbox"
+                                    id="estro-consent-cat-analytics"
+                                    data-estro-cat="analytics"
+                                    aria-labelledby="estro-consent-cat-analytics-label"
+                                    aria-describedby="estro-consent-cat-analytics-desc"
+                                >
                                 <span class="estro-consent__switch-track" aria-hidden="true"></span>
-                            </span>
-                        </label>
+                            </label>
+                        </div>
                     <?php endif; ?>
 
                     <?php if ($marketingEnabled) : ?>
-                        <label class="estro-consent__cat estro-consent__cat--toggle">
+                        <div class="estro-consent__cat estro-consent__cat--toggle">
                             <div class="estro-consent__cat-info">
-                                <strong><?php esc_html_e('Marketing', 'estro-consent'); ?></strong>
-                                <p><?php echo esc_html($marketingDesc); ?></p>
+                                <strong id="estro-consent-cat-marketing-label"><?php esc_html_e('Marketing', 'estro-consent'); ?></strong>
+                                <p id="estro-consent-cat-marketing-desc"><?php echo esc_html($marketingDesc); ?></p>
                             </div>
-                            <span class="estro-consent__switch">
-                                <input type="checkbox" data-estro-cat="marketing">
+                            <label class="estro-consent__switch" for="estro-consent-cat-marketing">
+                                <input
+                                    type="checkbox"
+                                    id="estro-consent-cat-marketing"
+                                    data-estro-cat="marketing"
+                                    aria-labelledby="estro-consent-cat-marketing-label"
+                                    aria-describedby="estro-consent-cat-marketing-desc"
+                                >
                                 <span class="estro-consent__switch-track" aria-hidden="true"></span>
-                            </span>
-                        </label>
+                            </label>
+                        </div>
                     <?php endif; ?>
                 </div>
 
                 <div class="estro-consent__dialog-foot">
-                    <?php if (!empty($options['show_reject'])) : ?>
-                        <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="reject">
-                            <?php echo esc_html($rejectLabel); ?>
+                    <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="reject">
+                        <?php echo esc_html($rejectLabel); ?>
+                    </button>
+                    <?php if ($analyticsEnabled || $marketingEnabled) : ?>
+                        <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="save">
+                            <?php echo esc_html($saveLabel); ?>
                         </button>
                     <?php endif; ?>
-                    <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="save">
-                        <?php echo esc_html($saveLabel); ?>
-                    </button>
                     <button type="button" class="estro-consent__btn estro-consent__btn--primary" data-estro-action="accept">
                         <?php echo esc_html($acceptLabel); ?>
                     </button>

@@ -39,6 +39,15 @@ eco_assert(
     'Options::get preserves default true booleans when option is missing'
 );
 
+$partialSaved = Options::sanitize(['accent_color' => '#2563eb']);
+eco_assert(
+    $partialSaved['enabled'] === true
+    && $partialSaved['gcm_enabled'] === true
+    && $partialSaved['show_reject'] === true
+    && $partialSaved['show_reopen'] === true,
+    'partial option array preserves true defaults'
+);
+
 $sanitized = Options::sanitize([
     'enabled'           => 1,
     'layout'            => ['array-attack'],
@@ -59,7 +68,7 @@ $sanitized = Options::sanitize([
     'cookie_days'       => 999,
     'consent_version'   => 0,
     'hide_for_logged'   => 1,
-    'custom_css'        => '</style><script>alert(1)</script>@import url(x); .estro-consent { opacity: 0.95; }',
+    'custom_css'        => '</style><script>alert(1)</script>@import url(x); .estro-consent > .inner { opacity: 0.95; }',
 ]);
 
 eco_assert($sanitized['layout'] === 'card', 'non-scalar layout falls back to card');
@@ -80,17 +89,19 @@ eco_assert($sanitized['cookie_days'] === 365, 'cookie_days clamped to max 365');
 eco_assert($sanitized['consent_version'] === 1, 'consent_version clamped to min 1');
 eco_assert($sanitized['hide_for_logged'] === true, 'hide_for_logged true preserved');
 eco_assert(stripos($sanitized['custom_css'], '</style') === false && stripos($sanitized['custom_css'], '@import') === false, 'custom_css strips unsafe tags and @import');
+eco_assert(str_contains($sanitized['custom_css'], '.estro-consent > .inner'), 'custom_css preserves child combinator >');
 
-// 2. Iterative CSS sanitization against nested/comment bypasses
-$cssBypass = '/* comment */ <style> javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .estro-consent { border-radius: 8px; }';
+// 2. Iterative CSS sanitization against nested/comment/escape bypasses
+$cssBypass = '/* comment */ <style> @\69mport url(x); javajavascript:script:alert(1) expreexpression(ssion(1) behavbehavior:ior:url(x) -moz-bind-moz-binding:ing:url(x) data:text/html .estro-consent > div { border-radius: 8px; }';
 $cleanCss = Options::sanitizeCss($cssBypass);
 eco_assert(stripos($cleanCss, 'javascript:') === false, 'iterative sanitizeCss blocks nested javascript:');
 eco_assert(stripos($cleanCss, 'expression(') === false, 'iterative sanitizeCss blocks nested expression(');
 eco_assert(stripos($cleanCss, 'behavior:') === false, 'iterative sanitizeCss blocks nested behavior:');
 eco_assert(stripos($cleanCss, '-moz-binding:') === false, 'iterative sanitizeCss blocks nested -moz-binding:');
 eco_assert(stripos($cleanCss, 'data:') === false, 'sanitizeCss blocks data:');
-eco_assert(!str_contains($cleanCss, '<') && !str_contains($cleanCss, '>'), 'sanitizeCss strips angle brackets');
-eco_assert(str_contains($cleanCss, '.estro-consent { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS');
+eco_assert(stripos($cleanCss, '@import') === false, 'sanitizeCss blocks CSS hex-escaped @import');
+eco_assert(!str_contains($cleanCss, '<'), 'sanitizeCss strips < angle bracket');
+eco_assert(str_contains($cleanCss, '.estro-consent > div { border-radius: 8px; }'), 'sanitizeCss preserves valid CSS and >');
 
 // 3. WCAG 2.1 contrast calculation
 eco_assert(Options::contrastColor('#0f172a') === '#ffffff', 'dark bg gets white foreground');
@@ -143,6 +154,7 @@ $headHtml = ob_get_clean();
 eco_assert(str_contains($headHtml, 'id="estro-consent-gcm"'), 'Consent Mode v2 head script rendered');
 eco_assert(str_contains($headHtml, "Number(parsed.v) === 4"), 'Consent Mode head checks consent_version');
 eco_assert(str_contains($headHtml, "gtag('consent', 'default'"), 'Consent Mode head emits default consent call');
+eco_assert(str_contains($headHtml, 'if (!hasSaved)'), 'Consent Mode head only waits for update when no cookie saved');
 
 $GLOBALS['eco_test_options'][ESTRO_CONSENT_OPTION] = array_merge($baseOpts, ['gcm_enabled' => false]);
 ob_start();
@@ -199,6 +211,8 @@ $renderer->renderBanner();
 $bannerHtml = ob_get_clean();
 $GLOBALS['eco_test_filters'] = [];
 
+eco_assert(str_contains($bannerHtml, 'data-estro-consent-banner'), 'banner renders dedicated selector attribute');
+eco_assert(str_contains($bannerHtml, 'data-cookie-path="/"'), 'banner renders cookie path attribute');
 eco_assert(str_contains($bannerHtml, 'estro-consent--bar'), 'bar layout class rendered');
 eco_assert(str_contains($bannerHtml, 'estro-consent--bottom-center'), 'position class rendered');
 eco_assert(str_contains($bannerHtml, 'data-version="2"') && str_contains($bannerHtml, 'data-days="90"'), 'version and days attributes rendered');
@@ -207,6 +221,12 @@ eco_assert(str_contains($bannerHtml, 'href="https://example.test/lgpd/"'), 'estr
 eco_assert(str_contains($bannerHtml, 'data-estro-cat="analytics"') && !str_contains($bannerHtml, 'data-estro-cat="marketing"'), 'marketing hidden when marketing_enabled is false');
 eco_assert(str_contains($bannerHtml, 'estro-consent__reopen--right'), 'reopen button position rendered');
 eco_assert(str_contains($bannerHtml, '<dialog class="estro-consent__dialog"'), 'native dialog rendered');
+
+$GLOBALS['eco_test_options'][ESTRO_CONSENT_OPTION]['show_reject'] = false;
+ob_start();
+$renderer->renderBanner();
+$noBannerRejectHtml = ob_get_clean();
+eco_assert(str_contains($noBannerRejectHtml, 'Reject All') && str_contains($noBannerRejectHtml, 'estro-consent__dialog-foot'), 'dialog keeps reject button even when banner shortcut is hidden');
 
 $shortcodeHtml = $renderer->renderManageShortcode(['label' => 'Privacy & Choices']);
 eco_assert($shortcodeHtml === '<button type="button" class="estro-consent__manage-link" data-estro-consent-open>Privacy &amp; Choices</button>', 'shortcode renders escaped manage button');
@@ -250,7 +270,7 @@ $phpFiles = [
 ];
 foreach ($phpFiles as $file) {
     $src = (string) file_get_contents($file);
-    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'([^']+)'\s*,\s*'estro-consent'\s*\)/", $src, $matches);
+    preg_match_all("/(?:__|esc_html__|esc_attr__|esc_html_e|esc_attr_e)\(\s*'((?:[^'\\\\]|\\\\.)*)'\s*,\s*'estro-consent'\s*\)/", $src, $matches);
     foreach ($matches[1] as $msgid) {
         $normalized = str_replace("\\'", "'", $msgid);
         $potEscaped = str_replace('"', '\"', $normalized);

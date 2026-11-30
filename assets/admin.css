@@ -3,7 +3,7 @@
   --eco-ui-surface: #ffffff;
   --eco-ui-subtle: #f8fafc;
   --eco-ui-text: #1e293b;
-  --eco-ui-muted: #64748b;
+  --eco-ui-muted: #475569;
   --eco-ui-accent: #2271b1;
   --eco-ui-danger: #b91c1c;
   --eco-ui-danger-bg: #fef2f2;
@@ -389,8 +389,27 @@
 
 @media (forced-colors: active) {
   .eco-layout-option:has(input:checked),
-  .eco-pill:has(input:checked) {
+  .eco-pill:has(input:checked),
+  .eco-preset-btn.is-active {
     border: 2px solid Highlight;
+  }
+
+  .eco-switch__track {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  .eco-switch__track::after {
+    background: ButtonText;
+  }
+
+  .eco-switch input:checked + .eco-switch__track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .eco-switch input:checked + .eco-switch__track::after {
+    background: HighlightText;
   }
 }
 
@@ -725,7 +744,7 @@
 
 .eco-reopen-preview {
   position: absolute;
-  top: 52px;
+  bottom: 14px;
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--eco-bg, #ffffff);
@@ -762,6 +781,20 @@
   flex-direction: column;
   gap: 10px;
   transition: opacity 0.15s ease;
+}
+
+.eco-preview-viewport:not(.eco-preview-viewport--mobile) .eco-banner--bar,
+.eco-preview-viewport:not(.eco-preview-viewport--mobile) .eco-banner--compact {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.eco-preview-viewport:not(.eco-preview-viewport--mobile) .eco-banner--bar .eco-banner__actions,
+.eco-preview-viewport:not(.eco-preview-viewport--mobile) .eco-banner--compact .eco-banner__actions {
+  flex-wrap: nowrap;
+  flex-shrink: 0;
 }
 
 .eco-banner.is-dimmed {

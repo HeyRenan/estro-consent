@@ -19,13 +19,13 @@
 
 .estro-consent--card {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  width: min(380px, calc(100vw - 40px));
+  width: min(380px, calc(100% - 40px));
   padding: 18px 20px;
 }
 
 .estro-consent--compact {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  width: min(560px, calc(100vw - 40px));
+  width: min(560px, calc(100% - 40px));
   padding: 14px 18px;
 }
 
@@ -112,6 +112,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  margin: 0;
   min-height: 38px;
   padding: 8px 14px;
   border-radius: min(var(--eco-radius, 8px), 8px);
@@ -119,6 +120,10 @@
   font-size: 13px;
   font-weight: 600;
   line-height: 1.2;
+  text-transform: none;
+  letter-spacing: normal;
+  box-shadow: none;
+  box-sizing: border-box;
   cursor: pointer;
   transition: opacity 0.15s ease, background-color 0.15s ease;
 }
@@ -148,13 +153,19 @@
 .estro-consent__dialog-close:focus-visible,
 .estro-consent__reopen:focus-visible,
 .estro-consent__manage-link:focus-visible {
-  outline: 2px solid var(--eco-accent, #0f172a);
-  outline-offset: 2px;
+  outline: 2px solid var(--eco-text, #0f172a);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px var(--eco-bg, #ffffff);
+}
+
+html:has(.estro-consent__dialog[open]) {
+  overflow: hidden;
 }
 
 .estro-consent__dialog {
-  width: min(520px, calc(100vw - 32px));
+  width: min(520px, calc(100% - 32px));
   max-height: calc(100dvh - 32px);
+  box-sizing: border-box;
   margin: auto;
   padding: 0;
   border: 1px solid var(--eco-border, rgb(15 23 42 / 0.12));
@@ -194,8 +205,12 @@
 }
 
 .estro-consent__dialog-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
+  margin: 0;
   padding: 0;
   border: 1px solid var(--eco-border, rgb(15 23 42 / 0.12));
   border-radius: 6px;
@@ -203,6 +218,8 @@
   color: var(--eco-text, #0f172a);
   font-size: 20px;
   line-height: 1;
+  box-shadow: none;
+  box-sizing: border-box;
   cursor: pointer;
 }
 
@@ -291,12 +308,14 @@
 }
 
 .estro-consent__switch input:checked + .estro-consent__switch-track::after {
+  background: var(--eco-accent-text, #ffffff);
   transform: translateX(16px);
 }
 
 .estro-consent__switch input:focus-visible + .estro-consent__switch-track {
-  outline: 2px solid var(--eco-accent, #0f172a);
-  outline-offset: 2px;
+  outline: 2px solid var(--eco-text, #0f172a);
+  outline-offset: 0;
+  box-shadow: 0 0 0 4px var(--eco-bg, #ffffff);
 }
 
 .estro-consent__dialog-foot {
@@ -350,6 +369,26 @@
   color: inherit;
   text-decoration: underline;
   cursor: pointer;
+}
+
+@media (forced-colors: active) {
+  .estro-consent__switch-track {
+    border: 1px solid ButtonText;
+    background: Canvas;
+  }
+
+  .estro-consent__switch-track::after {
+    background: ButtonText;
+  }
+
+  .estro-consent__switch input:checked + .estro-consent__switch-track {
+    background: Highlight;
+    border-color: Highlight;
+  }
+
+  .estro-consent__switch input:checked + .estro-consent__switch-track::after {
+    background: HighlightText;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

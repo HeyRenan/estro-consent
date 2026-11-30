@@ -217,6 +217,18 @@ function wp_add_inline_style(string $handle, string $data): bool
     return true;
 }
 
+/**
+ * @param array<string, string> $attributes
+ */
+function wp_print_inline_script_tag(string $data, array $attributes = []): void
+{
+    $attrs = '';
+    foreach ($attributes as $k => $v) {
+        $attrs .= ' ' . esc_attr($k) . '="' . esc_attr($v) . '"';
+    }
+    echo "<script{$attrs}>\n{$data}\n</script>\n";
+}
+
 function current_user_can(string $capability): bool
 {
     return $GLOBALS['eco_test_can_manage'];

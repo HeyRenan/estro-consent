@@ -85,6 +85,9 @@ msgstr ""
 msgid "We respect your privacy"
 msgstr ""
 
+msgid "We use cookies to improve your experience, measure traffic, and personalize content."
+msgstr ""
+
 msgid "Banner message"
 msgstr ""
 

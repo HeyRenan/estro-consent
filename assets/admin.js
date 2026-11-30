@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
         && String(preset.radius) === String(current.radius)
       );
       button.classList.toggle('is-active', matches);
+      button.setAttribute('aria-pressed', matches ? 'true' : 'false');
     });
   }
 
@@ -175,10 +176,12 @@ document.addEventListener('DOMContentLoaded', () => {
       previewTitle.textContent = (titleInput?.value || '').trim() || preview.dataset.defaultTitle || 'We respect your privacy';
     }
     if (previewDesc) {
-      previewDesc.textContent = (descInput?.value || '').trim();
+      previewDesc.textContent = (descInput?.value || '').trim() || preview.dataset.defaultDescription || 'We use cookies to improve your experience, measure traffic, and personalize content.';
     }
     if (previewPolicy) {
-      const hasPolicy = Boolean((policyUrlInput?.value || '').trim() || preview.dataset.sitePolicy);
+      const rawPolicyUrl = (policyUrlInput?.value || '').trim();
+      const validCustomUrl = /^https?:\/\//i.test(rawPolicyUrl);
+      const hasPolicy = Boolean(validCustomUrl || (!rawPolicyUrl && preview.dataset.sitePolicy));
       previewPolicy.textContent = (policyLabelInput?.value || '').trim() || preview.dataset.defaultPolicy || 'Privacy Policy';
       previewPolicy.hidden = !hasPolicy;
     }
@@ -236,7 +239,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
       });
       viewport?.classList.toggle('eco-preview-viewport--mobile', mode === 'mobile');
-      updatePreview();
     });
   });
 
@@ -252,10 +254,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     hexInput?.addEventListener('input', () => {
-      const expanded = expandHex(hexInput.value);
+      const raw = hexInput.value.trim();
+      const expanded = expandHex(raw);
       if (expanded && swatch) {
         swatch.value = expanded;
       }
+      hexInput.setAttribute('aria-invalid', raw !== '' && !expanded ? 'true' : 'false');
       updatePreview();
     });
   });
@@ -385,11 +389,12 @@ document.addEventListener('DOMContentLoaded', () => {
         ['consent_version', document.getElementById('eco_consent_version'), 1, 999],
       ];
       numberClamps.forEach(([key, input, min, max]) => {
-        if (data[key] !== undefined && input) {
-          const val = Math.max(min, Math.min(max, Math.round(Number(data[key]))));
-          if (!Number.isNaN(val)) {
-            input.value = String(val);
-          }
+        const raw = data[key];
+        const isNum = typeof raw === 'number' && Number.isFinite(raw);
+        const isNumStr = typeof raw === 'string' && /^-?\d+(\.\d+)?$/.test(raw.trim());
+        if ((isNum || isNumStr) && input) {
+          const val = Math.max(min, Math.min(max, Math.round(Number(raw))));
+          input.value = String(val);
         }
       });
 
@@ -399,10 +404,10 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       ['enabled', 'analytics_enabled', 'marketing_enabled', 'gcm_enabled', 'show_reject', 'show_reopen', 'hide_for_logged'].forEach((key) => {
-        if (data[key] !== undefined) {
+        if (typeof data[key] === 'boolean') {
           const checkbox = form.querySelector(`input[type="checkbox"][name$="[${key}]"]`);
           if (checkbox) {
-            checkbox.checked = Boolean(data[key]);
+            checkbox.checked = data[key];
           }
         }
       });
@@ -424,7 +429,7 @@ document.addEventListener('DOMContentLoaded', () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      URL.revokeObjectURL(url);
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       showTransferStatus(transferWrap.getAttribute('data-msg-exported') || 'Settings exported to JSON.');
     });
 
@@ -441,6 +446,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Consent JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-consent') {
+          showTransferStatus(invalidMsg, true);
+          return;
+        }
         const candidate = (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings))
           ? parsed.settings
           : parsed;
