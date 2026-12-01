@@ -6,13 +6,16 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
     exit;
 }
 
-if (is_multisite() && function_exists('get_sites')) {
-    $siteIds = get_sites(['fields' => 'ids', 'number' => 0]);
-    foreach ($siteIds as $siteId) {
-        switch_to_blog((int) $siteId);
-        delete_option('estro_consent_settings');
-        restore_current_blog();
+(static function (): void {
+    if (is_multisite() && function_exists('get_sites')) {
+        $siteIds = get_sites(['fields' => 'ids', 'number' => 0]);
+        foreach ($siteIds as $siteId) {
+            switch_to_blog((int) $siteId);
+            delete_option('estro_consent_settings');
+            restore_current_blog();
+        }
+        return;
     }
-} else {
+
     delete_option('estro_consent_settings');
-}
+})();

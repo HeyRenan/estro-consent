@@ -133,10 +133,7 @@ final class Styles
             static function (array $m): string {
                 $code = (int) hexdec($m[1]);
                 if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
-                    $char = mb_chr($code, 'UTF-8');
-                    if (is_string($char)) {
-                        return $char;
-                    }
+                    return html_entity_decode('&#' . $code . ';', ENT_QUOTES | ENT_HTML5, 'UTF-8');
                 }
                 return '';
             },

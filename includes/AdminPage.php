@@ -721,7 +721,7 @@ final class AdminPage
     ): void {
         $classes = trim('eco-field eco-fieldset ' . $extraClass);
         ?>
-        <fieldset class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+        <fieldset class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . esc_attr($wrapperAttr) : ''; ?>>
             <legend class="eco-label"><?php echo esc_html($legend); ?></legend>
             <div class="eco-pills">
                 <?php foreach ($choices as $value => $label) : ?>
@@ -753,7 +753,7 @@ final class AdminPage
         $id = 'eco_' . $key;
         $classes = trim('eco-field ' . $extraClass);
         ?>
-        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . esc_attr($wrapperAttr) : ''; ?>>
             <label class="eco-label" for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
             <input
                 type="text"
