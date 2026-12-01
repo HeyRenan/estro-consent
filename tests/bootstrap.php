@@ -267,6 +267,7 @@ function wp_nonce_field(string|int $action = -1, string $name = '_wpnonce', bool
     return $field;
 }
 
+require_once dirname(__DIR__) . '/includes/Styles.php';
 require_once dirname(__DIR__) . '/includes/Options.php';
 require_once dirname(__DIR__) . '/includes/AdminPage.php';
 require_once dirname(__DIR__) . '/includes/ConsentRenderer.php';

@@ -7,6 +7,7 @@ require_once __DIR__ . '/bootstrap.php';
 use EstroConsent\AdminPage;
 use EstroConsent\ConsentRenderer;
 use EstroConsent\Options;
+use EstroConsent\Styles;
 
 $assertions = 0;
 
@@ -259,12 +260,27 @@ foreach ($presets as $slug => $preset) {
     eco_assert(sanitize_hex_color($preset['accent_color']) !== null, "preset {$slug} valid accent_color");
 }
 
-// 8. Translation parity: every string in AdminPage & ConsentRenderer exists in top-level pt_BR messages and POT
+// 8. Translation parity & Styles/Copy helpers
+$builtCss = Styles::buildInlineVars(':root', ['--eco-bg' => '#fff', 'evil-key' => '1'], '/* c */ .a > .b { color: red; }');
+eco_assert(
+    str_starts_with($builtCss, ':root{--eco-bg: #fff;}')
+    && !str_contains($builtCss, 'evil-key')
+    && str_contains($builtCss, '.a > .b { color: red; }'),
+    'Styles::buildInlineVars scopes valid vars and appends sanitized custom CSS'
+);
+
+$resolvedCopy = Options::resolveCopy(['title' => 'Custom Title', 'accept_label' => '']);
+eco_assert(
+    $resolvedCopy['title'] === 'Custom Title' && $resolvedCopy['accept_label'] === 'Accept all',
+    'Options::resolveCopy uses configured copy and falls back to translated defaults'
+);
+
 $l10n = require dirname(__DIR__) . '/languages/estro-consent-pt_BR.l10n.php';
 $messages = $l10n['messages'] ?? [];
 $potContent = (string) file_get_contents(dirname(__DIR__) . '/languages/estro-consent.pot');
 eco_assert(is_array($messages) && count($messages) > 0, 'l10n file uses WP 6.5+ top-level messages array');
 $phpFiles = [
+    dirname(__DIR__) . '/includes/Options.php',
     dirname(__DIR__) . '/includes/AdminPage.php',
     dirname(__DIR__) . '/includes/ConsentRenderer.php',
 ];

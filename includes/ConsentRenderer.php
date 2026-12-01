@@ -99,11 +99,11 @@ final class ConsentRenderer
         );
 
         $bg = (string) $options['bg_color'];
-        $text = Options::contrastColor($bg, '#f8fafc', '#0f172a');
+        $text = Styles::contrastColor($bg, '#f8fafc', '#0f172a');
         $muted = $text === '#f8fafc' ? '#cbd5e1' : '#475569';
         $border = $text === '#f8fafc' ? 'rgb(255 255 255 / 0.16)' : 'rgb(15 23 42 / 0.12)';
         $accent = (string) $options['accent_color'];
-        $accentText = Options::contrastColor($accent);
+        $accentText = Styles::contrastColor($accent);
 
         $vars = [
             '--eco-bg'          => $bg,
@@ -120,22 +120,7 @@ final class ConsentRenderer
             $vars = $filteredVars;
         }
 
-        $declarations = '';
-        foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
-                continue;
-            }
-            $safeVal = str_replace(['<', '>', '{', '}', ';'], '', Options::sanitizeCss((string) $val));
-            if ($safeVal !== '') {
-                $declarations .= $prop . ': ' . $safeVal . ';';
-            }
-        }
-
-        $inlineCss = ':root{' . $declarations . '}';
-
-        if (!empty($options['custom_css'])) {
-            $inlineCss .= "\n" . Options::sanitizeCss((string) $options['custom_css']);
-        }
+        $inlineCss = Styles::buildInlineVars(':root', $vars, (string) ($options['custom_css'] ?? ''));
 
         wp_add_inline_style('estro-consent-styles', $inlineCss);
 
@@ -165,14 +150,15 @@ final class ConsentRenderer
         $days = (int) $options['cookie_days'];
         $gcm = !empty($options['gcm_enabled']) ? '1' : '0';
 
-        $title = trim((string) $options['title']) ?: __('We respect your privacy', 'estro-consent');
-        $description = trim((string) $options['description']) ?: __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent');
-        $acceptLabel = trim((string) $options['accept_label']) ?: __('Accept all', 'estro-consent');
-        $rejectLabel = trim((string) $options['reject_label']) ?: __('Reject non-essential', 'estro-consent');
-        $prefsLabel = trim((string) $options['prefs_label']) ?: __('Preferences', 'estro-consent');
-        $saveLabel = trim((string) $options['save_label']) ?: __('Save preferences', 'estro-consent');
-        $policyLabel = trim((string) $options['policy_label']) ?: __('Privacy Policy', 'estro-consent');
-        $reopenLabel = trim((string) $options['reopen_label']) ?: __('Cookie settings', 'estro-consent');
+        $copy = Options::resolveCopy($options);
+        $title = $copy['title'];
+        $description = $copy['description'];
+        $acceptLabel = $copy['accept_label'];
+        $rejectLabel = $copy['reject_label'];
+        $prefsLabel = $copy['prefs_label'];
+        $saveLabel = $copy['save_label'];
+        $policyLabel = $copy['policy_label'];
+        $reopenLabel = $copy['reopen_label'];
 
         $cookiePath = (defined('COOKIEPATH') && COOKIEPATH !== '')
             ? (string) COOKIEPATH
@@ -186,8 +172,8 @@ final class ConsentRenderer
 
         $analyticsEnabled = !empty($options['analytics_enabled']);
         $marketingEnabled = !empty($options['marketing_enabled']);
-        $analyticsDesc = trim((string) $options['analytics_desc']) ?: __('Helps us understand how visitors interact with the site.', 'estro-consent');
-        $marketingDesc = trim((string) $options['marketing_desc']) ?: __('Used to deliver relevant ads and measure campaign results.', 'estro-consent');
+        $analyticsDesc = $copy['analytics_desc'];
+        $marketingDesc = $copy['marketing_desc'];
 
         $bannerClasses = [
             'estro-consent',
@@ -344,7 +330,7 @@ final class ConsentRenderer
         $parsed = shortcode_atts(['label' => ''], is_array($atts) ? $atts : [], 'estro_consent_manage');
         $label = trim((string) ($parsed['label'] ?? ''));
         if ($label === '') {
-            $label = trim((string) $options['reopen_label']) ?: __('Cookie settings', 'estro-consent');
+            $label = Options::resolveCopy($options)['reopen_label'];
         }
 
         return sprintf(

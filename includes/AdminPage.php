@@ -152,43 +152,15 @@ final class AdminPage
         }
 
         $options = Options::get();
-        $presets = self::presets();
+        $defaultCopy = Options::defaultCopy();
         $sitePrivacyUrl = (string) get_privacy_policy_url();
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only status flag after nonce-verified redirect.
         $isReset = isset($_GET['reset']) && is_string($_GET['reset']) && sanitize_key(wp_unslash($_GET['reset'])) === '1';
-
-        $defaultTitle = __('We respect your privacy', 'estro-consent');
-        $defaultDescription = __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent');
-        $defaultAccept = __('Accept all', 'estro-consent');
-        $defaultReject = __('Reject non-essential', 'estro-consent');
-        $defaultPrefs = __('Preferences', 'estro-consent');
-        $defaultSave = __('Save preferences', 'estro-consent');
-        $defaultPolicy = __('Privacy Policy', 'estro-consent');
-        $defaultAnalyticsDesc = __('Helps us understand how visitors interact with the site.', 'estro-consent');
-        $defaultMarketingDesc = __('Used to deliver relevant ads and measure campaign results.', 'estro-consent');
-        $defaultReopen = __('Cookie settings', 'estro-consent');
 
         $layoutLabels = [
             'card'    => __('Floating card', 'estro-consent'),
             'bar'     => __('Bottom bar', 'estro-consent'),
             'compact' => __('Compact pill', 'estro-consent'),
-        ];
-
-        $positionLabels = [
-            'bottom-left'   => __('Bottom left', 'estro-consent'),
-            'bottom-right'  => __('Bottom right', 'estro-consent'),
-            'bottom-center' => __('Bottom center', 'estro-consent'),
-        ];
-
-        $radiiLabels = [
-            0  => __('Sharp (0px)', 'estro-consent'),
-            8  => __('Standard (8px)', 'estro-consent'),
-            16 => __('Rounded (16px)', 'estro-consent'),
-        ];
-
-        $reopenPositionLabels = [
-            'left'  => __('Bottom left', 'estro-consent'),
-            'right' => __('Bottom right', 'estro-consent'),
         ];
         ?>
         <div class="wrap eco-admin">
@@ -211,465 +183,16 @@ final class AdminPage
             <div class="eco-grid">
                 <div class="eco-controls">
                     <form id="estro-consent-form" action="<?php echo esc_url(admin_url('options.php')); ?>" method="post">
-                        <?php settings_fields(self::OPTION_GROUP); ?>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Quick Presets', 'estro-consent'); ?></h2>
-                            <div class="eco-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
-                                <?php foreach ($presets as $presetSlug => $preset) : ?>
-                                    <button type="button" class="eco-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
-                                        <span class="eco-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['accent_color']); ?>;" aria-hidden="true"></span>
-                                        <span><?php echo esc_html((string) $preset['label']); ?></span>
-                                    </button>
-                                <?php endforeach; ?>
-                            </div>
-                        </section>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Layout & Banner Copy', 'estro-consent'); ?></h2>
-
-                            <div class="eco-toggles eco-field">
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[enabled]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_enabled"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[enabled]"
-                                        value="1"
-                                        <?php checked(!empty($options['enabled'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Enable cookie banner on site', 'estro-consent'); ?></span>
-                                </label>
-                            </div>
-
-                            <fieldset class="eco-field eco-fieldset">
-                                <legend class="eco-label"><?php esc_html_e('Banner layout', 'estro-consent'); ?></legend>
-                                <div class="eco-layouts">
-                                    <?php foreach ($layoutLabels as $slug => $label) : ?>
-                                        <label class="eco-layout-option">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[layout]"
-                                                value="<?php echo esc_attr($slug); ?>"
-                                                <?php checked($options['layout'], $slug); ?>
-                                            >
-                                            <span class="eco-layout-box eco-layout-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-
-                            <fieldset class="eco-field eco-fieldset <?php echo $options['layout'] === 'bar' ? 'is-muted' : ''; ?>" data-position-field>
-                                <legend class="eco-label"><?php esc_html_e('Banner position', 'estro-consent'); ?></legend>
-                                <div class="eco-pills">
-                                    <?php foreach ($positionLabels as $slug => $label) : ?>
-                                        <label class="eco-pill">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[position]"
-                                                value="<?php echo esc_attr($slug); ?>"
-                                                <?php checked($options['position'], $slug); ?>
-                                            >
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-
-                            <div class="eco-field">
-                                <label class="eco-label" for="eco_title"><?php esc_html_e('Banner title', 'estro-consent'); ?></label>
-                                <input
-                                    type="text"
-                                    id="eco_title"
-                                    class="eco-input"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[title]"
-                                    value="<?php echo esc_attr((string) $options['title']); ?>"
-                                    placeholder="<?php esc_attr_e('We respect your privacy', 'estro-consent'); ?>"
-                                    maxlength="80"
-                                >
-                            </div>
-
-                            <div class="eco-field">
-                                <label class="eco-label" for="eco_description"><?php esc_html_e('Banner message', 'estro-consent'); ?></label>
-                                <textarea
-                                    id="eco_description"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[description]"
-                                    rows="3"
-                                    class="eco-textarea"
-                                    placeholder="<?php echo esc_attr($defaultDescription); ?>"
-                                    maxlength="360"
-                                ><?php echo esc_textarea((string) $options['description']); ?></textarea>
-                            </div>
-
-                            <div class="eco-two-col">
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_policy_label"><?php esc_html_e('Policy link label', 'estro-consent'); ?></label>
-                                    <input
-                                        type="text"
-                                        id="eco_policy_label"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[policy_label]"
-                                        value="<?php echo esc_attr((string) $options['policy_label']); ?>"
-                                        placeholder="<?php esc_attr_e('Privacy Policy', 'estro-consent'); ?>"
-                                        maxlength="40"
-                                    >
-                                </div>
-
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_policy_url"><?php esc_html_e('Policy URL (optional)', 'estro-consent'); ?></label>
-                                    <input
-                                        type="url"
-                                        id="eco_policy_url"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[policy_url]"
-                                        value="<?php echo esc_attr((string) $options['policy_url']); ?>"
-                                        placeholder="<?php echo esc_attr($sitePrivacyUrl !== '' ? $sitePrivacyUrl : 'https://...'); ?>"
-                                    >
-                                </div>
-                            </div>
-                            <p class="eco-hint"><?php esc_html_e('When empty, automatically uses the WordPress Privacy Policy page if configured.', 'estro-consent'); ?></p>
-                        </section>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Colors & Buttons', 'estro-consent'); ?></h2>
-
-                            <div class="eco-two-col">
-                                <div class="eco-field">
-                                    <div class="eco-color-control" data-color-control>
-                                        <label class="eco-label" for="eco_bg_color"><?php esc_html_e('Banner background', 'estro-consent'); ?></label>
-                                        <div class="eco-color-row">
-                                            <input
-                                                type="color"
-                                                value="<?php echo esc_attr((string) $options['bg_color']); ?>"
-                                                aria-label="<?php esc_attr_e('Banner background color picker', 'estro-consent'); ?>"
-                                                data-color-swatch
-                                            >
-                                            <input
-                                                type="text"
-                                                id="eco_bg_color"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[bg_color]"
-                                                value="<?php echo esc_attr((string) $options['bg_color']); ?>"
-                                                aria-label="<?php esc_attr_e('Banner background hex value', 'estro-consent'); ?>"
-                                                maxlength="7"
-                                                data-color-hex
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="eco-field">
-                                    <div class="eco-color-control" data-color-control>
-                                        <label class="eco-label" for="eco_accent_color"><?php esc_html_e('Primary button color', 'estro-consent'); ?></label>
-                                        <div class="eco-color-row">
-                                            <input
-                                                type="color"
-                                                value="<?php echo esc_attr((string) $options['accent_color']); ?>"
-                                                aria-label="<?php esc_attr_e('Primary button color picker', 'estro-consent'); ?>"
-                                                data-color-swatch
-                                            >
-                                            <input
-                                                type="text"
-                                                id="eco_accent_color"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[accent_color]"
-                                                value="<?php echo esc_attr((string) $options['accent_color']); ?>"
-                                                aria-label="<?php esc_attr_e('Primary button hex value', 'estro-consent'); ?>"
-                                                maxlength="7"
-                                                data-color-hex
-                                            >
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <p class="eco-hint eco-field"><?php esc_html_e('Text and button contrast is calculated automatically (WCAG).', 'estro-consent'); ?></p>
-
-                            <fieldset class="eco-field eco-fieldset">
-                                <legend class="eco-label"><?php esc_html_e('Corner radius', 'estro-consent'); ?></legend>
-                                <div class="eco-pills">
-                                    <?php foreach ($radiiLabels as $radius => $label) : ?>
-                                        <label class="eco-pill">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[radius]"
-                                                value="<?php echo esc_attr((string) $radius); ?>"
-                                                <?php checked((int) $options['radius'], $radius); ?>
-                                            >
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-
-                            <div class="eco-toggles eco-field">
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reject]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_show_reject"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reject]"
-                                        value="1"
-                                        <?php checked(!empty($options['show_reject'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Show "Reject non-essential" button directly on banner', 'estro-consent'); ?></span>
-                                </label>
-                            </div>
-
-                            <div class="eco-two-col">
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_accept_label"><?php esc_html_e('Accept button', 'estro-consent'); ?></label>
-                                    <input
-                                        type="text"
-                                        id="eco_accept_label"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[accept_label]"
-                                        value="<?php echo esc_attr((string) $options['accept_label']); ?>"
-                                        placeholder="<?php echo esc_attr($defaultAccept); ?>"
-                                        maxlength="40"
-                                    >
-                                </div>
-
-                                <div class="eco-field <?php echo empty($options['show_reject']) ? 'is-muted' : ''; ?>" data-reject-label-field>
-                                    <label class="eco-label" for="eco_reject_label"><?php esc_html_e('Reject button', 'estro-consent'); ?></label>
-                                    <input
-                                        type="text"
-                                        id="eco_reject_label"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[reject_label]"
-                                        value="<?php echo esc_attr((string) $options['reject_label']); ?>"
-                                        placeholder="<?php echo esc_attr($defaultReject); ?>"
-                                        maxlength="40"
-                                    >
-                                </div>
-
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_prefs_label"><?php esc_html_e('Preferences button', 'estro-consent'); ?></label>
-                                    <input
-                                        type="text"
-                                        id="eco_prefs_label"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[prefs_label]"
-                                        value="<?php echo esc_attr((string) $options['prefs_label']); ?>"
-                                        placeholder="<?php echo esc_attr($defaultPrefs); ?>"
-                                        maxlength="40"
-                                    >
-                                </div>
-
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_save_label"><?php esc_html_e('Save button (dialog)', 'estro-consent'); ?></label>
-                                    <input
-                                        type="text"
-                                        id="eco_save_label"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[save_label]"
-                                        value="<?php echo esc_attr((string) $options['save_label']); ?>"
-                                        placeholder="<?php echo esc_attr($defaultSave); ?>"
-                                        maxlength="40"
-                                    >
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Categories & Google Consent Mode v2', 'estro-consent'); ?></h2>
-
-                            <div class="eco-toggles eco-field">
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[gcm_enabled]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_gcm_enabled"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[gcm_enabled]"
-                                        value="1"
-                                        <?php checked(!empty($options['gcm_enabled'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Enable Google Consent Mode v2 (gtag default & update)', 'estro-consent'); ?></span>
-                                </label>
-
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[analytics_enabled]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_analytics_enabled"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[analytics_enabled]"
-                                        value="1"
-                                        <?php checked(!empty($options['analytics_enabled'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Enable Analytics category', 'estro-consent'); ?></span>
-                                </label>
-                            </div>
-
-                            <div class="eco-field <?php echo empty($options['analytics_enabled']) ? 'is-muted' : ''; ?>" data-analytics-desc-field>
-                                <label class="eco-label" for="eco_analytics_desc"><?php esc_html_e('Analytics description', 'estro-consent'); ?></label>
-                                <input
-                                    type="text"
-                                    id="eco_analytics_desc"
-                                    class="eco-input"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[analytics_desc]"
-                                    value="<?php echo esc_attr((string) $options['analytics_desc']); ?>"
-                                    placeholder="<?php echo esc_attr($defaultAnalyticsDesc); ?>"
-                                    maxlength="200"
-                                >
-                            </div>
-
-                            <div class="eco-toggles eco-field">
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[marketing_enabled]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_marketing_enabled"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[marketing_enabled]"
-                                        value="1"
-                                        <?php checked(!empty($options['marketing_enabled'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Enable Marketing category', 'estro-consent'); ?></span>
-                                </label>
-                            </div>
-
-                            <div class="eco-field <?php echo empty($options['marketing_enabled']) ? 'is-muted' : ''; ?>" data-marketing-desc-field>
-                                <label class="eco-label" for="eco_marketing_desc"><?php esc_html_e('Marketing description', 'estro-consent'); ?></label>
-                                <input
-                                    type="text"
-                                    id="eco_marketing_desc"
-                                    class="eco-input"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[marketing_desc]"
-                                    value="<?php echo esc_attr((string) $options['marketing_desc']); ?>"
-                                    placeholder="<?php echo esc_attr($defaultMarketingDesc); ?>"
-                                    maxlength="200"
-                                >
-                            </div>
-                        </section>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Reopen, Versioning & Rules', 'estro-consent'); ?></h2>
-
-                            <div class="eco-toggles eco-field">
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reopen]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        id="eco_show_reopen"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[show_reopen]"
-                                        value="1"
-                                        <?php checked(!empty($options['show_reopen'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Show floating "Cookie settings" button after consent', 'estro-consent'); ?></span>
-                                </label>
-
-                                <label class="eco-switch">
-                                    <input type="hidden" name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[hide_for_logged]" value="0">
-                                    <input
-                                        type="checkbox"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[hide_for_logged]"
-                                        value="1"
-                                        <?php checked(!empty($options['hide_for_logged'])); ?>
-                                    >
-                                    <span class="eco-switch__track" aria-hidden="true"></span>
-                                    <span><?php esc_html_e('Hide for logged-in users', 'estro-consent'); ?></span>
-                                </label>
-                            </div>
-
-                            <fieldset class="eco-field eco-fieldset <?php echo empty($options['show_reopen']) ? 'is-muted' : ''; ?>" data-reopen-field>
-                                <legend class="eco-label"><?php esc_html_e('Reopen button position', 'estro-consent'); ?></legend>
-                                <div class="eco-pills">
-                                    <?php foreach ($reopenPositionLabels as $slug => $label) : ?>
-                                        <label class="eco-pill">
-                                            <input
-                                                type="radio"
-                                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[reopen_position]"
-                                                value="<?php echo esc_attr($slug); ?>"
-                                                <?php checked($options['reopen_position'], $slug); ?>
-                                            >
-                                            <span><?php echo esc_html($label); ?></span>
-                                        </label>
-                                    <?php endforeach; ?>
-                                </div>
-                            </fieldset>
-
-                            <div class="eco-field <?php echo empty($options['show_reopen']) ? 'is-muted' : ''; ?>" data-reopen-label-field>
-                                <label class="eco-label" for="eco_reopen_label"><?php esc_html_e('Reopen / shortcode label', 'estro-consent'); ?></label>
-                                <input
-                                    type="text"
-                                    id="eco_reopen_label"
-                                    class="eco-input"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[reopen_label]"
-                                    value="<?php echo esc_attr((string) $options['reopen_label']); ?>"
-                                    placeholder="<?php echo esc_attr($defaultReopen); ?>"
-                                    maxlength="40"
-                                >
-                                <p class="eco-hint"><?php esc_html_e('You can also place [estro_consent_manage] in your footer menu or page.', 'estro-consent'); ?></p>
-                            </div>
-
-                            <div class="eco-two-col">
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_cookie_days"><?php esc_html_e('Remember choice (days)', 'estro-consent'); ?></label>
-                                    <input
-                                        type="number"
-                                        id="eco_cookie_days"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[cookie_days]"
-                                        value="<?php echo esc_attr((string) $options['cookie_days']); ?>"
-                                        min="1"
-                                        max="365"
-                                    >
-                                </div>
-
-                                <div class="eco-field">
-                                    <label class="eco-label" for="eco_consent_version"><?php esc_html_e('Consent version', 'estro-consent'); ?></label>
-                                    <input
-                                        type="number"
-                                        id="eco_consent_version"
-                                        class="eco-input"
-                                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[consent_version]"
-                                        value="<?php echo esc_attr((string) $options['consent_version']); ?>"
-                                        min="1"
-                                        max="999"
-                                    >
-                                </div>
-                            </div>
-                            <p class="eco-hint"><?php esc_html_e('Increment the consent version whenever you update your privacy policy to ask visitors again.', 'estro-consent'); ?></p>
-                        </section>
-
-                        <section class="eco-card">
-                            <h2><?php esc_html_e('Custom CSS', 'estro-consent'); ?></h2>
-                            <div class="eco-field">
-                                <label class="screen-reader-text" for="eco_custom_css"><?php esc_html_e('Custom CSS', 'estro-consent'); ?></label>
-                                <textarea
-                                    id="eco_custom_css"
-                                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[custom_css]"
-                                    rows="4"
-                                    class="eco-code"
-                                    placeholder=".estro-consent { box-shadow: ... }"
-                                ><?php echo esc_textarea((string) $options['custom_css']); ?></textarea>
-                            </div>
-                        </section>
-
-                        <section
-                            class="eco-card"
-                            data-transfer
-                            data-version="<?php echo esc_attr(ESTRO_CONSENT_VERSION); ?>"
-                            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'estro-consent'); ?>"
-                            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'estro-consent'); ?>"
-                            data-msg-invalid="<?php esc_attr_e('Invalid Estro Consent JSON file.', 'estro-consent'); ?>"
-                        >
-                            <h2><?php esc_html_e('Export & Import', 'estro-consent'); ?></h2>
-                            <p class="eco-transfer-desc"><?php esc_html_e('Transfer layout, colors, copy, and Consent Mode settings between sites. Policy URLs stay site-specific.', 'estro-consent'); ?></p>
-                            <div class="eco-transfer-row">
-                                <button type="button" class="eco-btn-secondary" data-transfer-export>
-                                    <?php esc_html_e('Export JSON', 'estro-consent'); ?>
-                                </button>
-                                <button type="button" class="eco-btn-secondary" data-transfer-import>
-                                    <?php esc_html_e('Import JSON', 'estro-consent'); ?>
-                                </button>
-                                <input type="file" accept="application/json,.json" data-transfer-file hidden>
-                            </div>
-                            <p class="eco-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
-                        </section>
+                        <?php
+                        settings_fields(self::OPTION_GROUP);
+                        $this->renderPresetsSection();
+                        $this->renderLayoutSection($options, $defaultCopy, $layoutLabels, $sitePrivacyUrl);
+                        $this->renderAppearanceSection($options, $defaultCopy);
+                        $this->renderCategoriesSection($options, $defaultCopy);
+                        $this->renderRulesSection($options, $defaultCopy);
+                        $this->renderCustomCssSection($options);
+                        $this->renderTransferSection();
+                        ?>
 
                         <div class="eco-actions">
                             <?php submit_button(__('Save changes', 'estro-consent'), 'primary', 'submit', false); ?>
@@ -690,89 +213,560 @@ final class AdminPage
                     </form>
                 </div>
 
-                <aside class="eco-preview-col">
-                    <div class="eco-preview-wrap">
-                        <div class="eco-preview-head">
-                            <div class="eco-preview-head__meta">
-                                <strong><?php esc_html_e('Live preview', 'estro-consent'); ?></strong>
-                                <span id="eco_preview_layout_badge" class="eco-preview-badge"><?php echo esc_html($layoutLabels[(string) $options['layout']] ?? (string) $options['layout']); ?></span>
-                            </div>
+                <?php $this->renderPreviewColumn($options, $defaultCopy, $layoutLabels, $sitePrivacyUrl); ?>
+            </div>
+        </div>
+        <?php
+    }
 
-                            <div class="eco-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'estro-consent'); ?>">
-                                <button type="button" class="eco-preview-mode" data-preview-mode="desktop" aria-pressed="true">
-                                    <?php esc_html_e('Desktop', 'estro-consent'); ?>
-                                </button>
-                                <button type="button" class="eco-preview-mode" data-preview-mode="mobile" aria-pressed="false">
-                                    <?php esc_html_e('Mobile', 'estro-consent'); ?>
-                                </button>
+    private function renderPresetsSection(): void
+    {
+        $presets = self::presets();
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Quick Presets', 'estro-consent'); ?></h2>
+            <div class="eco-presets" data-presets="<?php echo esc_attr((string) wp_json_encode($presets)); ?>">
+                <?php foreach ($presets as $presetSlug => $preset) : ?>
+                    <button type="button" class="eco-preset-btn" data-preset="<?php echo esc_attr($presetSlug); ?>" aria-pressed="false">
+                        <span class="eco-preset-swatch" style="--swatch-bg: <?php echo esc_attr((string) $preset['bg_color']); ?>; --swatch-accent: <?php echo esc_attr((string) $preset['accent_color']); ?>;" aria-hidden="true"></span>
+                        <span><?php echo esc_html((string) $preset['label']); ?></span>
+                    </button>
+                <?php endforeach; ?>
+            </div>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $defaultCopy
+     * @param array<string, string> $layoutLabels
+     */
+    private function renderLayoutSection(array $options, array $defaultCopy, array $layoutLabels, string $sitePrivacyUrl): void
+    {
+        $positionLabels = [
+            'bottom-left'   => __('Bottom left', 'estro-consent'),
+            'bottom-right'  => __('Bottom right', 'estro-consent'),
+            'bottom-center' => __('Bottom center', 'estro-consent'),
+        ];
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Layout & Banner Copy', 'estro-consent'); ?></h2>
+
+            <div class="eco-toggles eco-field">
+                <?php $this->renderToggle('enabled', __('Enable cookie banner on site', 'estro-consent'), !empty($options['enabled']), 'eco_enabled'); ?>
+            </div>
+
+            <fieldset class="eco-field eco-fieldset">
+                <legend class="eco-label"><?php esc_html_e('Banner layout', 'estro-consent'); ?></legend>
+                <div class="eco-layouts">
+                    <?php foreach ($layoutLabels as $slug => $label) : ?>
+                        <label class="eco-layout-option">
+                            <input
+                                type="radio"
+                                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[layout]"
+                                value="<?php echo esc_attr($slug); ?>"
+                                <?php checked($options['layout'], $slug); ?>
+                            >
+                            <span class="eco-layout-box eco-layout-box--<?php echo esc_attr($slug); ?>" aria-hidden="true"></span>
+                            <span><?php echo esc_html($label); ?></span>
+                        </label>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+
+            <?php
+            $this->renderRadioPills(
+                'position',
+                __('Banner position', 'estro-consent'),
+                $positionLabels,
+                (string) $options['position'],
+                $options['layout'] === 'bar' ? 'is-muted' : '',
+                'data-position-field'
+            );
+
+            $this->renderTextField(
+                'title',
+                __('Banner title', 'estro-consent'),
+                (string) $options['title'],
+                $defaultCopy['title'],
+                80
+            );
+            ?>
+
+            <div class="eco-field">
+                <label class="eco-label" for="eco_description"><?php esc_html_e('Banner message', 'estro-consent'); ?></label>
+                <textarea
+                    id="eco_description"
+                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[description]"
+                    rows="3"
+                    class="eco-textarea"
+                    placeholder="<?php echo esc_attr($defaultCopy['description']); ?>"
+                    maxlength="360"
+                ><?php echo esc_textarea((string) $options['description']); ?></textarea>
+            </div>
+
+            <div class="eco-two-col">
+                <?php
+                $this->renderTextField(
+                    'policy_label',
+                    __('Policy link label', 'estro-consent'),
+                    (string) $options['policy_label'],
+                    $defaultCopy['policy_label'],
+                    40
+                );
+                ?>
+
+                <div class="eco-field">
+                    <label class="eco-label" for="eco_policy_url"><?php esc_html_e('Policy URL (optional)', 'estro-consent'); ?></label>
+                    <input
+                        type="url"
+                        id="eco_policy_url"
+                        class="eco-input"
+                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[policy_url]"
+                        value="<?php echo esc_attr((string) $options['policy_url']); ?>"
+                        placeholder="<?php echo esc_attr($sitePrivacyUrl !== '' ? $sitePrivacyUrl : 'https://...'); ?>"
+                    >
+                </div>
+            </div>
+            <p class="eco-hint"><?php esc_html_e('When empty, automatically uses the WordPress Privacy Policy page if configured.', 'estro-consent'); ?></p>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $defaultCopy
+     */
+    private function renderAppearanceSection(array $options, array $defaultCopy): void
+    {
+        $radiiLabels = [
+            '0'  => __('Sharp (0px)', 'estro-consent'),
+            '8'  => __('Standard (8px)', 'estro-consent'),
+            '16' => __('Rounded (16px)', 'estro-consent'),
+        ];
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Colors & Buttons', 'estro-consent'); ?></h2>
+
+            <div class="eco-two-col">
+                <?php
+                $this->renderColorField(
+                    'bg_color',
+                    __('Banner background', 'estro-consent'),
+                    (string) $options['bg_color'],
+                    __('Banner background color picker', 'estro-consent'),
+                    __('Banner background hex value', 'estro-consent')
+                );
+                $this->renderColorField(
+                    'accent_color',
+                    __('Primary button color', 'estro-consent'),
+                    (string) $options['accent_color'],
+                    __('Primary button color picker', 'estro-consent'),
+                    __('Primary button hex value', 'estro-consent')
+                );
+                ?>
+            </div>
+            <p class="eco-hint eco-field"><?php esc_html_e('Text and button contrast is calculated automatically (WCAG).', 'estro-consent'); ?></p>
+
+            <?php $this->renderRadioPills('radius', __('Corner radius', 'estro-consent'), $radiiLabels, (string) $options['radius']); ?>
+
+            <div class="eco-toggles eco-field">
+                <?php $this->renderToggle('show_reject', __('Show "Reject non-essential" button directly on banner', 'estro-consent'), !empty($options['show_reject']), 'eco_show_reject'); ?>
+            </div>
+
+            <div class="eco-two-col">
+                <?php
+                $this->renderTextField('accept_label', __('Accept button', 'estro-consent'), (string) $options['accept_label'], $defaultCopy['accept_label'], 40);
+                $this->renderTextField(
+                    'reject_label',
+                    __('Reject button', 'estro-consent'),
+                    (string) $options['reject_label'],
+                    $defaultCopy['reject_label'],
+                    40,
+                    empty($options['show_reject']) ? 'is-muted' : '',
+                    'data-reject-label-field'
+                );
+                $this->renderTextField('prefs_label', __('Preferences button', 'estro-consent'), (string) $options['prefs_label'], $defaultCopy['prefs_label'], 40);
+                $this->renderTextField('save_label', __('Save button (dialog)', 'estro-consent'), (string) $options['save_label'], $defaultCopy['save_label'], 40);
+                ?>
+            </div>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $defaultCopy
+     */
+    private function renderCategoriesSection(array $options, array $defaultCopy): void
+    {
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Categories & Google Consent Mode v2', 'estro-consent'); ?></h2>
+
+            <div class="eco-toggles eco-field">
+                <?php
+                $this->renderToggle('gcm_enabled', __('Enable Google Consent Mode v2 (gtag default & update)', 'estro-consent'), !empty($options['gcm_enabled']), 'eco_gcm_enabled');
+                $this->renderToggle('analytics_enabled', __('Enable Analytics category', 'estro-consent'), !empty($options['analytics_enabled']), 'eco_analytics_enabled');
+                ?>
+            </div>
+
+            <?php
+            $this->renderTextField(
+                'analytics_desc',
+                __('Analytics description', 'estro-consent'),
+                (string) $options['analytics_desc'],
+                $defaultCopy['analytics_desc'],
+                200,
+                empty($options['analytics_enabled']) ? 'is-muted' : '',
+                'data-analytics-desc-field'
+            );
+            ?>
+
+            <div class="eco-toggles eco-field">
+                <?php $this->renderToggle('marketing_enabled', __('Enable Marketing category', 'estro-consent'), !empty($options['marketing_enabled']), 'eco_marketing_enabled'); ?>
+            </div>
+
+            <?php
+            $this->renderTextField(
+                'marketing_desc',
+                __('Marketing description', 'estro-consent'),
+                (string) $options['marketing_desc'],
+                $defaultCopy['marketing_desc'],
+                200,
+                empty($options['marketing_enabled']) ? 'is-muted' : '',
+                'data-marketing-desc-field'
+            );
+            ?>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $defaultCopy
+     */
+    private function renderRulesSection(array $options, array $defaultCopy): void
+    {
+        $reopenPositionLabels = [
+            'left'  => __('Bottom left', 'estro-consent'),
+            'right' => __('Bottom right', 'estro-consent'),
+        ];
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Reopen, Versioning & Rules', 'estro-consent'); ?></h2>
+
+            <div class="eco-toggles eco-field">
+                <?php
+                $this->renderToggle('show_reopen', __('Show floating "Cookie settings" button after consent', 'estro-consent'), !empty($options['show_reopen']), 'eco_show_reopen');
+                $this->renderToggle('hide_for_logged', __('Hide for logged-in users', 'estro-consent'), !empty($options['hide_for_logged']));
+                ?>
+            </div>
+
+            <?php
+            $this->renderRadioPills(
+                'reopen_position',
+                __('Reopen button position', 'estro-consent'),
+                $reopenPositionLabels,
+                (string) $options['reopen_position'],
+                empty($options['show_reopen']) ? 'is-muted' : '',
+                'data-reopen-field'
+            );
+
+            $this->renderTextField(
+                'reopen_label',
+                __('Reopen / shortcode label', 'estro-consent'),
+                (string) $options['reopen_label'],
+                $defaultCopy['reopen_label'],
+                40,
+                empty($options['show_reopen']) ? 'is-muted' : '',
+                'data-reopen-label-field',
+                __('You can also place [estro_consent_manage] in your footer menu or page.', 'estro-consent')
+            );
+            ?>
+
+            <div class="eco-two-col">
+                <div class="eco-field">
+                    <label class="eco-label" for="eco_cookie_days"><?php esc_html_e('Remember choice (days)', 'estro-consent'); ?></label>
+                    <input
+                        type="number"
+                        id="eco_cookie_days"
+                        class="eco-input"
+                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[cookie_days]"
+                        value="<?php echo esc_attr((string) $options['cookie_days']); ?>"
+                        min="1"
+                        max="365"
+                    >
+                </div>
+
+                <div class="eco-field">
+                    <label class="eco-label" for="eco_consent_version"><?php esc_html_e('Consent version', 'estro-consent'); ?></label>
+                    <input
+                        type="number"
+                        id="eco_consent_version"
+                        class="eco-input"
+                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[consent_version]"
+                        value="<?php echo esc_attr((string) $options['consent_version']); ?>"
+                        min="1"
+                        max="999"
+                    >
+                </div>
+            </div>
+            <p class="eco-hint"><?php esc_html_e('Increment the consent version whenever you update your privacy policy to ask visitors again.', 'estro-consent'); ?></p>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed> $options
+     */
+    private function renderCustomCssSection(array $options): void
+    {
+        ?>
+        <section class="eco-card">
+            <h2><?php esc_html_e('Custom CSS', 'estro-consent'); ?></h2>
+            <div class="eco-field">
+                <label class="screen-reader-text" for="eco_custom_css"><?php esc_html_e('Custom CSS', 'estro-consent'); ?></label>
+                <textarea
+                    id="eco_custom_css"
+                    name="<?php echo esc_attr(ESTRO_CONSENT_OPTION); ?>[custom_css]"
+                    rows="4"
+                    class="eco-code"
+                    placeholder=".estro-consent { box-shadow: ... }"
+                ><?php echo esc_textarea((string) $options['custom_css']); ?></textarea>
+            </div>
+        </section>
+        <?php
+    }
+
+    private function renderTransferSection(): void
+    {
+        ?>
+        <section
+            class="eco-card"
+            data-transfer
+            data-version="<?php echo esc_attr(ESTRO_CONSENT_VERSION); ?>"
+            data-msg-exported="<?php esc_attr_e('Settings exported to JSON.', 'estro-consent'); ?>"
+            data-msg-imported="<?php esc_attr_e('Settings loaded into preview. Click "Save changes" to apply.', 'estro-consent'); ?>"
+            data-msg-invalid="<?php esc_attr_e('Invalid Estro Consent JSON file.', 'estro-consent'); ?>"
+        >
+            <h2><?php esc_html_e('Export & Import', 'estro-consent'); ?></h2>
+            <p class="eco-transfer-desc"><?php esc_html_e('Transfer layout, colors, copy, and Consent Mode settings between sites. Policy URLs stay site-specific.', 'estro-consent'); ?></p>
+            <div class="eco-transfer-row">
+                <button type="button" class="eco-btn-secondary" data-transfer-export>
+                    <?php esc_html_e('Export JSON', 'estro-consent'); ?>
+                </button>
+                <button type="button" class="eco-btn-secondary" data-transfer-import>
+                    <?php esc_html_e('Import JSON', 'estro-consent'); ?>
+                </button>
+                <input type="file" accept="application/json,.json" data-transfer-file hidden>
+            </div>
+            <p class="eco-transfer-status" data-transfer-status role="status" aria-live="polite" hidden></p>
+        </section>
+        <?php
+    }
+
+    /**
+     * @param array<string, mixed>  $options
+     * @param array<string, string> $defaultCopy
+     * @param array<string, string> $layoutLabels
+     */
+    private function renderPreviewColumn(array $options, array $defaultCopy, array $layoutLabels, string $sitePrivacyUrl): void
+    {
+        ?>
+        <aside class="eco-preview-col">
+            <div class="eco-preview-wrap">
+                <div class="eco-preview-head">
+                    <div class="eco-preview-head__meta">
+                        <strong><?php esc_html_e('Live preview', 'estro-consent'); ?></strong>
+                        <span id="eco_preview_layout_badge" class="eco-preview-badge"><?php echo esc_html($layoutLabels[(string) $options['layout']] ?? (string) $options['layout']); ?></span>
+                    </div>
+
+                    <div class="eco-preview-modes" role="group" aria-label="<?php esc_attr_e('Preview viewport', 'estro-consent'); ?>">
+                        <button type="button" class="eco-preview-mode" data-preview-mode="desktop" aria-pressed="true">
+                            <?php esc_html_e('Desktop', 'estro-consent'); ?>
+                        </button>
+                        <button type="button" class="eco-preview-mode" data-preview-mode="mobile" aria-pressed="false">
+                            <?php esc_html_e('Mobile', 'estro-consent'); ?>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="eco_preview_viewport" class="eco-preview-viewport">
+                    <div
+                        id="estro-consent-preview"
+                        class="eco-preview"
+                        data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
+                        data-default-title="<?php echo esc_attr($defaultCopy['title']); ?>"
+                        data-default-description="<?php echo esc_attr($defaultCopy['description']); ?>"
+                        data-default-accept="<?php echo esc_attr($defaultCopy['accept_label']); ?>"
+                        data-default-reject="<?php echo esc_attr($defaultCopy['reject_label']); ?>"
+                        data-default-prefs="<?php echo esc_attr($defaultCopy['prefs_label']); ?>"
+                        data-default-policy="<?php echo esc_attr($defaultCopy['policy_label']); ?>"
+                        data-default-reopen="<?php echo esc_attr($defaultCopy['reopen_label']); ?>"
+                        data-site-policy="<?php echo esc_url($sitePrivacyUrl); ?>"
+                        data-msg-disabled="<?php esc_attr_e('Banner is currently disabled.', 'estro-consent'); ?>"
+                        aria-hidden="true"
+                    >
+                        <div class="eco-mock-browser">
+                            <div class="eco-mock-bar">
+                                <span class="eco-mock-dots"><i></i><i></i><i></i></span>
+                                <span class="eco-mock-url"><?php echo esc_html((string) wp_parse_url(home_url('/'), PHP_URL_HOST) ?: 'example.com'); ?></span>
+                            </div>
+                            <div class="eco-mock-body">
+                                <div class="eco-mock-nav">
+                                    <span class="eco-mock-brand"></span>
+                                    <span class="eco-mock-links"><i></i><i></i><i></i></span>
+                                </div>
+                                <div class="eco-mock-hero">
+                                    <span class="eco-mock-line eco-mock-line--title"></span>
+                                    <span class="eco-mock-line eco-mock-line--sub"></span>
+                                    <span class="eco-mock-line eco-mock-line--short"></span>
+                                </div>
+                                <div class="eco-mock-grid">
+                                    <div class="eco-mock-card"></div>
+                                    <div class="eco-mock-card"></div>
+                                </div>
                             </div>
                         </div>
 
-                        <div id="eco_preview_viewport" class="eco-preview-viewport">
-                            <div
-                                id="estro-consent-preview"
-                                class="eco-preview"
-                                data-layout-labels="<?php echo esc_attr((string) wp_json_encode($layoutLabels)); ?>"
-                                data-default-title="<?php echo esc_attr($defaultTitle); ?>"
-                                data-default-description="<?php echo esc_attr($defaultDescription); ?>"
-                                data-default-accept="<?php echo esc_attr($defaultAccept); ?>"
-                                data-default-reject="<?php echo esc_attr($defaultReject); ?>"
-                                data-default-prefs="<?php echo esc_attr($defaultPrefs); ?>"
-                                data-default-policy="<?php echo esc_attr($defaultPolicy); ?>"
-                                data-default-reopen="<?php echo esc_attr($defaultReopen); ?>"
-                                data-site-policy="<?php echo esc_url($sitePrivacyUrl); ?>"
-                                data-msg-disabled="<?php esc_attr_e('Banner is currently disabled.', 'estro-consent'); ?>"
-                                aria-hidden="true"
-                            >
-                                <div class="eco-mock-browser">
-                                    <div class="eco-mock-bar">
-                                        <span class="eco-mock-dots"><i></i><i></i><i></i></span>
-                                        <span class="eco-mock-url"><?php echo esc_html((string) wp_parse_url(home_url('/'), PHP_URL_HOST) ?: 'example.com'); ?></span>
-                                    </div>
-                                    <div class="eco-mock-body">
-                                        <div class="eco-mock-nav">
-                                            <span class="eco-mock-brand"></span>
-                                            <span class="eco-mock-links"><i></i><i></i><i></i></span>
-                                        </div>
-                                        <div class="eco-mock-hero">
-                                            <span class="eco-mock-line eco-mock-line--title"></span>
-                                            <span class="eco-mock-line eco-mock-line--sub"></span>
-                                            <span class="eco-mock-line eco-mock-line--short"></span>
-                                        </div>
-                                        <div class="eco-mock-grid">
-                                            <div class="eco-mock-card"></div>
-                                            <div class="eco-mock-card"></div>
-                                        </div>
-                                    </div>
-                                </div>
+                        <div id="eco_preview_notice" class="eco-preview-notice" hidden></div>
 
-                                <div id="eco_preview_notice" class="eco-preview-notice" hidden></div>
+                        <div id="eco_preview_reopen" class="eco-reopen-preview eco-reopen-preview--<?php echo esc_attr((string) $options['reopen_position']); ?>" <?php echo empty($options['show_reopen']) ? 'hidden' : ''; ?>>
+                            <span id="eco_preview_reopen_label"><?php echo esc_html((string) ($options['reopen_label'] ?: $defaultCopy['reopen_label'])); ?></span>
+                        </div>
 
-                                <div id="eco_preview_reopen" class="eco-reopen-preview eco-reopen-preview--<?php echo esc_attr((string) $options['reopen_position']); ?>" <?php echo empty($options['show_reopen']) ? 'hidden' : ''; ?>>
-                                    <span id="eco_preview_reopen_label"><?php echo esc_html((string) ($options['reopen_label'] ?: $defaultReopen)); ?></span>
-                                </div>
-
-                                <div id="eco_preview_banner" class="eco-banner eco-banner--<?php echo esc_attr((string) $options['layout']); ?> eco-banner--<?php echo esc_attr((string) $options['position']); ?>">
-                                    <div class="eco-banner__copy">
-                                        <p id="eco_preview_title" class="eco-banner__title"><?php echo esc_html((string) ($options['title'] ?: $defaultTitle)); ?></p>
-                                        <p class="eco-banner__desc">
-                                            <span id="eco_preview_desc"><?php echo esc_html((string) ($options['description'] ?: $defaultDescription)); ?></span>
-                                            <span id="eco_preview_policy" class="eco-banner__policy" <?php echo ($options['policy_url'] === '' && $sitePrivacyUrl === '') ? 'hidden' : ''; ?>>
-                                                <?php echo esc_html((string) ($options['policy_label'] ?: $defaultPolicy)); ?>
-                                            </span>
-                                        </p>
-                                    </div>
-                                    <div class="eco-banner__actions">
-                                        <span id="eco_preview_prefs" class="eco-banner__btn eco-banner__btn--secondary"><?php echo esc_html((string) ($options['prefs_label'] ?: $defaultPrefs)); ?></span>
-                                        <span id="eco_preview_reject" class="eco-banner__btn eco-banner__btn--secondary" <?php echo empty($options['show_reject']) ? 'hidden' : ''; ?>><?php echo esc_html((string) ($options['reject_label'] ?: $defaultReject)); ?></span>
-                                        <span id="eco_preview_accept" class="eco-banner__btn eco-banner__btn--primary"><?php echo esc_html((string) ($options['accept_label'] ?: $defaultAccept)); ?></span>
-                                    </div>
-                                </div>
+                        <div id="eco_preview_banner" class="eco-banner eco-banner--<?php echo esc_attr((string) $options['layout']); ?> eco-banner--<?php echo esc_attr((string) $options['position']); ?>">
+                            <div class="eco-banner__copy">
+                                <p id="eco_preview_title" class="eco-banner__title"><?php echo esc_html((string) ($options['title'] ?: $defaultCopy['title'])); ?></p>
+                                <p class="eco-banner__desc">
+                                    <span id="eco_preview_desc"><?php echo esc_html((string) ($options['description'] ?: $defaultCopy['description'])); ?></span>
+                                    <span id="eco_preview_policy" class="eco-banner__policy" <?php echo ($options['policy_url'] === '' && $sitePrivacyUrl === '') ? 'hidden' : ''; ?>><?php echo esc_html((string) ($options['policy_label'] ?: $defaultCopy['policy_label'])); ?></span>
+                                </p>
+                            </div>
+                            <div class="eco-banner__actions">
+                                <span id="eco_preview_prefs" class="eco-banner__btn eco-banner__btn--secondary"><?php echo esc_html((string) ($options['prefs_label'] ?: $defaultCopy['prefs_label'])); ?></span>
+                                <span id="eco_preview_reject" class="eco-banner__btn eco-banner__btn--secondary" <?php echo empty($options['show_reject']) ? 'hidden' : ''; ?>><?php echo esc_html((string) ($options['reject_label'] ?: $defaultCopy['reject_label'])); ?></span>
+                                <span id="eco_preview_accept" class="eco-banner__btn eco-banner__btn--primary"><?php echo esc_html((string) ($options['accept_label'] ?: $defaultCopy['accept_label'])); ?></span>
                             </div>
                         </div>
                     </div>
-                </aside>
+                </div>
             </div>
+        </aside>
+        <?php
+    }
+
+    private function renderToggle(string $key, string $label, bool $checked, ?string $id = null): void
+    {
+        $name = ESTRO_CONSENT_OPTION . '[' . $key . ']';
+        ?>
+        <label class="eco-switch">
+            <input type="hidden" name="<?php echo esc_attr($name); ?>" value="0">
+            <input
+                type="checkbox"
+                <?php if ($id !== null) : ?>
+                    id="<?php echo esc_attr($id); ?>"
+                <?php endif; ?>
+                name="<?php echo esc_attr($name); ?>"
+                value="1"
+                <?php checked($checked); ?>
+            >
+            <span class="eco-switch__track" aria-hidden="true"></span>
+            <span><?php echo esc_html($label); ?></span>
+        </label>
+        <?php
+    }
+
+    private function renderColorField(string $key, string $label, string $value, string $pickerAria, string $hexAria): void
+    {
+        $id = 'eco_' . $key;
+        ?>
+        <div class="eco-field">
+            <div class="eco-color-control" data-color-control>
+                <label class="eco-label" for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
+                <div class="eco-color-row">
+                    <input
+                        type="color"
+                        value="<?php echo esc_attr($value); ?>"
+                        aria-label="<?php echo esc_attr($pickerAria); ?>"
+                        data-color-swatch
+                    >
+                    <input
+                        type="text"
+                        id="<?php echo esc_attr($id); ?>"
+                        name="<?php echo esc_attr(ESTRO_CONSENT_OPTION . '[' . $key . ']'); ?>"
+                        value="<?php echo esc_attr($value); ?>"
+                        aria-label="<?php echo esc_attr($hexAria); ?>"
+                        maxlength="7"
+                        data-color-hex
+                    >
+                </div>
+            </div>
+        </div>
+        <?php
+    }
+
+    /**
+     * @param array<string, string> $choices
+     */
+    private function renderRadioPills(
+        string $key,
+        string $legend,
+        array $choices,
+        string $current,
+        string $extraClass = '',
+        string $wrapperAttr = ''
+    ): void {
+        $classes = trim('eco-field eco-fieldset ' . $extraClass);
+        ?>
+        <fieldset class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+            <legend class="eco-label"><?php echo esc_html($legend); ?></legend>
+            <div class="eco-pills">
+                <?php foreach ($choices as $value => $label) : ?>
+                    <label class="eco-pill">
+                        <input
+                            type="radio"
+                            name="<?php echo esc_attr(ESTRO_CONSENT_OPTION . '[' . $key . ']'); ?>"
+                            value="<?php echo esc_attr((string) $value); ?>"
+                            <?php checked($current, (string) $value); ?>
+                        >
+                        <span><?php echo esc_html($label); ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <?php
+    }
+
+    private function renderTextField(
+        string $key,
+        string $label,
+        string $value,
+        string $placeholder,
+        int $maxLength,
+        string $extraClass = '',
+        string $wrapperAttr = '',
+        string $hint = ''
+    ): void {
+        $id = 'eco_' . $key;
+        $classes = trim('eco-field ' . $extraClass);
+        ?>
+        <div class="<?php echo esc_attr($classes); ?>"<?php echo $wrapperAttr !== '' ? ' ' . $wrapperAttr : ''; ?>>
+            <label class="eco-label" for="<?php echo esc_attr($id); ?>"><?php echo esc_html($label); ?></label>
+            <input
+                type="text"
+                id="<?php echo esc_attr($id); ?>"
+                class="eco-input"
+                name="<?php echo esc_attr(ESTRO_CONSENT_OPTION . '[' . $key . ']'); ?>"
+                value="<?php echo esc_attr($value); ?>"
+                placeholder="<?php echo esc_attr($placeholder); ?>"
+                maxlength="<?php echo esc_attr((string) $maxLength); ?>"
+            >
+            <?php if ($hint !== '') : ?>
+                <p class="eco-hint"><?php echo esc_html($hint); ?></p>
+            <?php endif; ?>
         </div>
         <?php
     }

@@ -6,7 +6,8 @@
 .estro-consent {
   position: fixed;
   z-index: 9995;
-  contain: layout style;
+  container-type: inline-size;
+  container-name: estro-consent;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--eco-bg, #ffffff);
   color: var(--eco-text, #0f172a);
@@ -25,8 +26,8 @@
 
 .estro-consent--compact {
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-  width: min(560px, calc(100% - 40px));
-  padding: 14px 18px;
+  width: min(780px, calc(100% - 40px));
+  padding: 14px 20px;
 }
 
 .estro-consent--bar {
@@ -65,16 +66,6 @@
   margin: 0 auto;
 }
 
-@media (min-width: 768px) {
-  .estro-consent--bar .estro-consent__inner,
-  .estro-consent--compact .estro-consent__inner {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-  }
-}
-
 .estro-consent__title {
   margin: 0 0 4px;
   font-size: 15px;
@@ -93,25 +84,23 @@
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 2px;
-  margin-left: 4px;
 }
 
 .estro-consent__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
+  width: 100%;
   flex-shrink: 0;
-}
-
-.estro-consent--card .estro-consent__actions {
-  justify-content: flex-end;
 }
 
 .estro-consent__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: 1 1 auto;
+  text-align: center;
   margin: 0;
   min-height: 38px;
   padding: 8px 14px;
@@ -126,6 +115,45 @@
   box-sizing: border-box;
   cursor: pointer;
   transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+.estro-consent--card .estro-consent__actions:has(> .estro-consent__btn--secondary ~ .estro-consent__btn--secondary) .estro-consent__btn--primary {
+  flex: 1 0 100%;
+}
+
+@container estro-consent (min-width: 660px) {
+  .estro-consent--bar .estro-consent__inner,
+  .estro-consent--compact .estro-consent__inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .estro-consent--bar .estro-consent__content,
+  .estro-consent--compact .estro-consent__content {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .estro-consent--bar .estro-consent__actions,
+  .estro-consent--compact .estro-consent__actions {
+    width: auto;
+    flex-wrap: nowrap;
+    flex-shrink: 0;
+  }
+
+  .estro-consent--bar .estro-consent__btn,
+  .estro-consent--compact .estro-consent__btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
+
+@container estro-consent (max-width: 659.98px) {
+  .estro-consent__actions:has(> .estro-consent__btn--secondary ~ .estro-consent__btn--secondary) .estro-consent__btn--primary {
+    flex: 1 0 100%;
+  }
 }
 
 .estro-consent__btn--primary {
@@ -325,6 +353,20 @@ html:has(.estro-consent__dialog[open]) {
   gap: 8px;
   padding-top: 12px;
   border-top: 1px solid var(--eco-border, rgb(15 23 42 / 0.12));
+}
+
+@media (max-width: 520px) {
+  .estro-consent__dialog-foot {
+    justify-content: stretch;
+  }
+
+  .estro-consent__dialog-foot .estro-consent__btn {
+    flex: 1 1 auto;
+  }
+
+  .estro-consent__dialog-foot:has(> .estro-consent__btn--secondary ~ .estro-consent__btn--secondary) .estro-consent__btn--primary {
+    flex: 1 0 100%;
+  }
 }
 
 .estro-consent__reopen {

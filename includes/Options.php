@@ -58,6 +58,44 @@ final class Options
     }
 
     /**
+     * Return translated fallback copy strings for empty copy fields.
+     *
+     * @return array<string, string>
+     */
+    public static function defaultCopy(): array
+    {
+        return [
+            'title'          => __('We respect your privacy', 'estro-consent'),
+            'description'    => __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent'),
+            'accept_label'   => __('Accept all', 'estro-consent'),
+            'reject_label'   => __('Reject non-essential', 'estro-consent'),
+            'prefs_label'    => __('Preferences', 'estro-consent'),
+            'save_label'     => __('Save preferences', 'estro-consent'),
+            'policy_label'   => __('Privacy Policy', 'estro-consent'),
+            'analytics_desc' => __('Helps us understand how visitors interact with the site.', 'estro-consent'),
+            'marketing_desc' => __('Used to deliver relevant ads and measure campaign results.', 'estro-consent'),
+            'reopen_label'   => __('Cookie settings', 'estro-consent'),
+        ];
+    }
+
+    /**
+     * Resolve user-configured copy strings with translated fallbacks.
+     *
+     * @param array<string, mixed> $options
+     * @return array<string, string>
+     */
+    public static function resolveCopy(array $options): array
+    {
+        $resolved = [];
+        foreach (self::defaultCopy() as $key => $fallback) {
+            $value = trim(self::scalarString($options[$key] ?? null));
+            $resolved[$key] = $value !== '' ? $value : $fallback;
+        }
+
+        return $resolved;
+    }
+
+    /**
      * Retrieve sanitized plugin options merged with defaults.
      *
      * @return array<string, mixed>
@@ -103,15 +141,12 @@ final class Options
             $radius = (int) $defaults['radius'];
         }
 
-        $cookieDays = self::clampInt($input['cookie_days'] ?? null, 1, 365, (int) $defaults['cookie_days']);
-        $consentVersion = self::clampInt($input['consent_version'] ?? null, 1, 999, (int) $defaults['consent_version']);
-
         return [
-            'enabled'           => array_key_exists('enabled', $input) ? !empty($input['enabled']) : (bool) $defaults['enabled'],
+            'enabled'           => self::sanitizeBool($input, 'enabled', (bool) $defaults['enabled']),
             'layout'            => $layout,
             'position'          => $position,
-            'bg_color'          => self::normalizeHex(self::scalarString($input['bg_color'] ?? null), (string) $defaults['bg_color']),
-            'accent_color'      => self::normalizeHex(self::scalarString($input['accent_color'] ?? null), (string) $defaults['accent_color']),
+            'bg_color'          => Styles::normalizeHex(self::scalarString($input['bg_color'] ?? null), (string) $defaults['bg_color']),
+            'accent_color'      => Styles::normalizeHex(self::scalarString($input['accent_color'] ?? null), (string) $defaults['accent_color']),
             'radius'            => $radius,
             'title'             => self::sanitizeText($input['title'] ?? null, 80),
             'description'       => self::sanitizeTextarea($input['description'] ?? null, 360),
@@ -121,19 +156,19 @@ final class Options
             'save_label'        => self::sanitizeText($input['save_label'] ?? null, 40),
             'policy_label'      => self::sanitizeText($input['policy_label'] ?? null, 40),
             'policy_url'        => self::sanitizePolicyUrl(self::scalarString($input['policy_url'] ?? null)),
-            'analytics_enabled' => array_key_exists('analytics_enabled', $input) ? !empty($input['analytics_enabled']) : (bool) $defaults['analytics_enabled'],
+            'analytics_enabled' => self::sanitizeBool($input, 'analytics_enabled', (bool) $defaults['analytics_enabled']),
             'analytics_desc'    => self::sanitizeText($input['analytics_desc'] ?? null, 200),
-            'marketing_enabled' => array_key_exists('marketing_enabled', $input) ? !empty($input['marketing_enabled']) : (bool) $defaults['marketing_enabled'],
+            'marketing_enabled' => self::sanitizeBool($input, 'marketing_enabled', (bool) $defaults['marketing_enabled']),
             'marketing_desc'    => self::sanitizeText($input['marketing_desc'] ?? null, 200),
-            'gcm_enabled'       => array_key_exists('gcm_enabled', $input) ? !empty($input['gcm_enabled']) : (bool) $defaults['gcm_enabled'],
-            'show_reject'       => array_key_exists('show_reject', $input) ? !empty($input['show_reject']) : (bool) $defaults['show_reject'],
-            'show_reopen'       => array_key_exists('show_reopen', $input) ? !empty($input['show_reopen']) : (bool) $defaults['show_reopen'],
+            'gcm_enabled'       => self::sanitizeBool($input, 'gcm_enabled', (bool) $defaults['gcm_enabled']),
+            'show_reject'       => self::sanitizeBool($input, 'show_reject', (bool) $defaults['show_reject']),
+            'show_reopen'       => self::sanitizeBool($input, 'show_reopen', (bool) $defaults['show_reopen']),
             'reopen_position'   => $reopenPosition,
             'reopen_label'      => self::sanitizeText($input['reopen_label'] ?? null, 40),
-            'cookie_days'       => $cookieDays,
-            'consent_version'   => $consentVersion,
-            'hide_for_logged'   => array_key_exists('hide_for_logged', $input) ? !empty($input['hide_for_logged']) : (bool) $defaults['hide_for_logged'],
-            'custom_css'        => self::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
+            'cookie_days'       => self::clampInt($input['cookie_days'] ?? null, 1, 365, (int) $defaults['cookie_days']),
+            'consent_version'   => self::clampInt($input['consent_version'] ?? null, 1, 999, (int) $defaults['consent_version']),
+            'hide_for_logged'   => self::sanitizeBool($input, 'hide_for_logged', (bool) $defaults['hide_for_logged']),
+            'custom_css'        => Styles::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
 
@@ -155,94 +190,22 @@ final class Options
         return esc_url_raw($trimmed);
     }
 
-    /**
-     * Strip HTML tags, comments, and unsafe CSS directives iteratively.
-     */
     public static function sanitizeCss(string $css): string
     {
-        $clean = mb_substr($css, 0, 10000);
-        $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $stripped = preg_replace('/<\/?\s*(?:style|script)\b[^>]*>/i', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $stripped = preg_replace('/\/\*[\s\S]*?\*\//', '', $clean);
-        if (is_string($stripped)) {
-            $clean = $stripped;
-        }
-        $clean = str_replace('<', '', $clean);
-
-        $pattern = '/<\/?\s*style|javascript\s*:|vbscript\s*:|data\s*:|expression\s*\(|@import\b|-moz-binding\s*:|behavior\s*:/i';
-
-        $decoded = self::decodeCssEscapes($clean);
-        if ($decoded !== $clean && preg_match($pattern, $decoded) === 1) {
-            $clean = $decoded;
-        }
-
-        do {
-            $previous = $clean;
-            $result = preg_replace($pattern, '', $clean);
-            if (!is_string($result)) {
-                break;
-            }
-            $clean = $result;
-        } while ($clean !== $previous);
-
-        return trim($clean);
+        return Styles::sanitizeCss($css);
     }
 
-    private static function decodeCssEscapes(string $css): string
+    public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string
     {
-        $decoded = preg_replace_callback(
-            '/\\\\([0-9a-fA-F]{1,6})\s?/',
-            static function (array $m): string {
-                $code = (int) hexdec($m[1]);
-                if ($code > 0 && $code <= 0x10FFFF && ($code < 0xD800 || $code > 0xDFFF)) {
-                    $char = mb_chr($code, 'UTF-8');
-                    if (is_string($char)) {
-                        return $char;
-                    }
-                }
-                return '';
-            },
-            $css
-        );
-
-        $step = is_string($decoded) ? $decoded : $css;
-        $unslashed = preg_replace('/\\\\([^\r\n])/', '$1', $step);
-
-        return is_string($unslashed) ? $unslashed : $step;
+        return Styles::contrastColor($hexColor, $light, $dark);
     }
 
     /**
-     * Pick light or dark foreground hex color using WCAG 2.1 relative luminance.
+     * @param array<mixed, mixed> $input
      */
-    public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string
+    private static function sanitizeBool(array $input, string $key, bool $default): bool
     {
-        $expanded = self::normalizeHex($hexColor, '');
-
-        if ($expanded === '') {
-            return $dark;
-        }
-
-        $clean = ltrim($expanded, '#');
-        $channels = [
-            hexdec(substr($clean, 0, 2)) / 255,
-            hexdec(substr($clean, 2, 2)) / 255,
-            hexdec(substr($clean, 4, 2)) / 255,
-        ];
-
-        $linear = array_map(
-            static fn (float $c): float => $c <= 0.04045 ? $c / 12.92 : (($c + 0.055) / 1.055) ** 2.4,
-            $channels
-        );
-
-        $luminance = 0.2126 * $linear[0] + 0.7152 * $linear[1] + 0.0722 * $linear[2];
-
-        return $luminance < 0.198 ? $light : $dark;
+        return array_key_exists($key, $input) ? !empty($input[$key]) : $default;
     }
 
     private static function sanitizeText(mixed $value, int $maxLen): string
@@ -276,34 +239,11 @@ final class Options
             return $fallback;
         }
 
-        $int = (int) $str;
-
-        return max($min, min($max, $int));
+        return max($min, min($max, (int) $str));
     }
 
     private static function scalarString(mixed $value, string $fallback = ''): string
     {
         return is_scalar($value) ? (string) $value : $fallback;
-    }
-
-    private static function normalizeHex(string $value, string $fallback): string
-    {
-        $trimmed = trim($value);
-        if ($trimmed !== '' && preg_match('/^([A-Fa-f0-9]{3}|[A-Fa-f0-9]{6})$/', $trimmed) === 1) {
-            $trimmed = '#' . $trimmed;
-        }
-
-        $sanitized = sanitize_hex_color($trimmed);
-
-        if (!is_string($sanitized) || $sanitized === '') {
-            return $fallback;
-        }
-
-        $clean = ltrim($sanitized, '#');
-        if (strlen($clean) === 3) {
-            return strtolower('#' . $clean[0] . $clean[0] . $clean[1] . $clean[1] . $clean[2] . $clean[2]);
-        }
-
-        return strtolower($sanitized);
     }
 }

@@ -1,4 +1,5 @@
-document.addEventListener('DOMContentLoaded', () => {
+(() => {
+  function initEstroConsentAdmin() {
   function contrastColor(hex, light = '#ffffff', dark = '#0f172a') {
     const clean = (hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -239,6 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
       });
       viewport?.classList.toggle('eco-preview-viewport--mobile', mode === 'mobile');
+      updatePreview();
     });
   });
 
@@ -487,4 +489,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   updatePreview();
-});
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initEstroConsentAdmin, { once: true });
+  } else {
+    initEstroConsentAdmin();
+  }
+})();

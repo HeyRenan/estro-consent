@@ -26,6 +26,7 @@ define('ESTRO_CONSENT_DIR', plugin_dir_path(__FILE__));
 define('ESTRO_CONSENT_URL', plugin_dir_url(__FILE__));
 define('ESTRO_CONSENT_OPTION', 'estro_consent_settings');
 
+require_once ESTRO_CONSENT_DIR . 'includes/Styles.php';
 require_once ESTRO_CONSENT_DIR . 'includes/Options.php';
 require_once ESTRO_CONSENT_DIR . 'includes/AdminPage.php';
 require_once ESTRO_CONSENT_DIR . 'includes/ConsentRenderer.php';
