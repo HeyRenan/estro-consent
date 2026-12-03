@@ -1,11 +1,11 @@
 {
-  "name": "heyrenan/estro-consent",
+  "name": "heyrenan/sutil-consent",
   "description": "Lightweight, zero-dependency LGPD/GDPR cookie banner with live preview, WCAG auto-contrast, native dialog preferences, and Google Consent Mode v2.",
   "type": "wordpress-plugin",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/HeyRenan/estro-consent",
+  "homepage": "https://github.com/HeyRenan/sutil-consent",
   "keywords": [
-    "estro",
+    "sutil",
     "wordpress",
     "wordpress-plugin",
     "lgpd",
@@ -20,8 +20,8 @@
     }
   ],
   "support": {
-    "issues": "https://github.com/HeyRenan/estro-consent/issues",
-    "source": "https://github.com/HeyRenan/estro-consent"
+    "issues": "https://github.com/HeyRenan/sutil-consent/issues",
+    "source": "https://github.com/HeyRenan/sutil-consent"
   },
   "require": {
     "php": ">=8.1"

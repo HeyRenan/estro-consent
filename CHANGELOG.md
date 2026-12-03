@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-03
+
+### Changed
+- Rebranded from **Estro Consent** (`estro-consent`) to **Sutil Consent** (`sutil-consent`) to resolve WordPress.org trademark conflict.
+- Renamed option key (`sutil_consent_settings`), hooks (`sutil_consent_*`), constants (`SUTIL_CONSENT_*`), namespace (`SutilConsent`), and CSS/JS identifiers.
+
+### Removed
+- Removed the Custom CSS option, textarea, and inline custom CSS output per WordPress.org arbitrary code guidelines.
+- Removed bundled `languages/` files, `Domain Path`, and manual `load_textdomain()` call in favor of `translate.wordpress.org`.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added

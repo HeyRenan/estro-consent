@@ -3,27 +3,27 @@
 declare(strict_types=1);
 
 define('ABSPATH', __DIR__ . '/../');
-define('ESTRO_CONSENT_VERSION', '1.0.0');
-define('ESTRO_CONSENT_FILE', dirname(__DIR__) . '/estro-consent.php');
-define('ESTRO_CONSENT_DIR', dirname(__DIR__) . '/');
-define('ESTRO_CONSENT_URL', 'https://example.test/wp-content/plugins/estro-consent/');
-define('ESTRO_CONSENT_OPTION', 'estro_consent_settings');
+define('SUTIL_CONSENT_VERSION', '1.1.0');
+define('SUTIL_CONSENT_FILE', dirname(__DIR__) . '/sutil-consent.php');
+define('SUTIL_CONSENT_DIR', dirname(__DIR__) . '/');
+define('SUTIL_CONSENT_URL', 'https://example.test/wp-content/plugins/sutil-consent/');
+define('SUTIL_CONSENT_OPTION', 'sutil_consent_settings');
 
-$GLOBALS['eco_test_options'] = [];
-$GLOBALS['eco_test_actions'] = [];
-$GLOBALS['eco_test_filters'] = [];
-$GLOBALS['eco_test_shortcodes'] = [];
-$GLOBALS['eco_test_enqueued_styles'] = [];
-$GLOBALS['eco_test_enqueued_scripts'] = [];
-$GLOBALS['eco_test_inline_styles'] = [];
-$GLOBALS['eco_test_can_manage'] = true;
-$GLOBALS['eco_test_is_admin'] = false;
-$GLOBALS['eco_test_is_logged_in'] = false;
-$GLOBALS['eco_test_privacy_policy_url'] = 'https://example.test/privacy-policy/';
+$GLOBALS['sco_test_options'] = [];
+$GLOBALS['sco_test_actions'] = [];
+$GLOBALS['sco_test_filters'] = [];
+$GLOBALS['sco_test_shortcodes'] = [];
+$GLOBALS['sco_test_enqueued_styles'] = [];
+$GLOBALS['sco_test_enqueued_scripts'] = [];
+$GLOBALS['sco_test_inline_styles'] = [];
+$GLOBALS['sco_test_can_manage'] = true;
+$GLOBALS['sco_test_is_admin'] = false;
+$GLOBALS['sco_test_is_logged_in'] = false;
+$GLOBALS['sco_test_privacy_policy_url'] = 'https://example.test/privacy-policy/';
 
 function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 {
-    foreach ($GLOBALS['eco_test_filters'][$hook] ?? [] as $callback) {
+    foreach ($GLOBALS['sco_test_filters'][$hook] ?? [] as $callback) {
         $value = $callback($value, ...$args);
     }
 
@@ -32,19 +32,19 @@ function apply_filters(string $hook, mixed $value, mixed ...$args): mixed
 
 function add_action(string $hook, callable|array $callback, int $priority = 10, int $args = 1): bool
 {
-    $GLOBALS['eco_test_actions'][$hook][] = $callback;
+    $GLOBALS['sco_test_actions'][$hook][] = $callback;
     return true;
 }
 
 function add_filter(string $hook, callable|array $callback, int $priority = 10, int $args = 1): bool
 {
-    $GLOBALS['eco_test_filters'][$hook][] = $callback;
+    $GLOBALS['sco_test_filters'][$hook][] = $callback;
     return true;
 }
 
 function add_shortcode(string $tag, callable|array $callback): void
 {
-    $GLOBALS['eco_test_shortcodes'][$tag] = $callback;
+    $GLOBALS['sco_test_shortcodes'][$tag] = $callback;
 }
 
 /**
@@ -64,19 +64,19 @@ function shortcode_atts(array $pairs, array $atts, string $shortcode = ''): arra
 
 function plugin_basename(string $file): string
 {
-    return 'estro-consent/estro-consent.php';
+    return 'sutil-consent/sutil-consent.php';
 }
 
 function get_option(string $name, mixed $default = false): mixed
 {
-    return array_key_exists($name, $GLOBALS['eco_test_options'])
-        ? $GLOBALS['eco_test_options'][$name]
+    return array_key_exists($name, $GLOBALS['sco_test_options'])
+        ? $GLOBALS['sco_test_options'][$name]
         : $default;
 }
 
 function update_option(string $name, mixed $value, string|bool|null $autoload = null): bool
 {
-    $GLOBALS['eco_test_options'][$name] = $value;
+    $GLOBALS['sco_test_options'][$name] = $value;
     return true;
 }
 
@@ -188,32 +188,32 @@ function admin_url(string $path = ''): string
 
 function get_privacy_policy_url(): string
 {
-    return (string) $GLOBALS['eco_test_privacy_policy_url'];
+    return (string) $GLOBALS['sco_test_privacy_policy_url'];
 }
 
 function is_admin(): bool
 {
-    return $GLOBALS['eco_test_is_admin'];
+    return $GLOBALS['sco_test_is_admin'];
 }
 
 function is_user_logged_in(): bool
 {
-    return $GLOBALS['eco_test_is_logged_in'];
+    return $GLOBALS['sco_test_is_logged_in'];
 }
 
 function wp_enqueue_style(string $handle, string $src = '', array $deps = [], string|bool|null $ver = false): void
 {
-    $GLOBALS['eco_test_enqueued_styles'][$handle] = $src;
+    $GLOBALS['sco_test_enqueued_styles'][$handle] = $src;
 }
 
 function wp_enqueue_script(string $handle, string $src = '', array $deps = [], string|bool|null $ver = false, array|bool $args = []): void
 {
-    $GLOBALS['eco_test_enqueued_scripts'][$handle] = $src;
+    $GLOBALS['sco_test_enqueued_scripts'][$handle] = $src;
 }
 
 function wp_add_inline_style(string $handle, string $data): bool
 {
-    $GLOBALS['eco_test_inline_styles'][$handle] = $data;
+    $GLOBALS['sco_test_inline_styles'][$handle] = $data;
     return true;
 }
 
@@ -231,7 +231,7 @@ function wp_print_inline_script_tag(string $data, array $attributes = []): void
 
 function current_user_can(string $capability): bool
 {
-    return $GLOBALS['eco_test_can_manage'];
+    return $GLOBALS['sco_test_can_manage'];
 }
 
 function wp_json_encode(mixed $data): string|false

@@ -11,11 +11,11 @@ if (!defined('WP_UNINSTALL_PLUGIN')) {
         $siteIds = get_sites(['fields' => 'ids', 'number' => 0]);
         foreach ($siteIds as $siteId) {
             switch_to_blog((int) $siteId);
-            delete_option('estro_consent_settings');
+            delete_option('sutil_consent_settings');
             restore_current_blog();
         }
         return;
     }
 
-    delete_option('estro_consent_settings');
+    delete_option('sutil_consent_settings');
 })();

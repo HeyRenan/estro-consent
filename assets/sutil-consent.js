@@ -1,7 +1,7 @@
 (() => {
-  function initEstroConsent() {
-    const banner = document.querySelector('aside[data-estro-consent-banner], aside[data-estro-consent]');
-    const dialog = document.getElementById('estro-consent-dialog');
+  function initSutilConsent() {
+    const banner = document.querySelector('aside[data-sutil-consent-banner], aside[data-sutil-consent]');
+    const dialog = document.getElementById('sutil-consent-dialog');
     if (!banner) {
       return;
     }
@@ -12,14 +12,14 @@
     const days = Number.isFinite(rawDays) && rawDays >= 1 ? rawDays : 180;
     const cookiePath = banner.getAttribute('data-cookie-path') || '/';
     const gcmEnabled = banner.getAttribute('data-gcm') === '1';
-    const reopenBtn = document.querySelector('.estro-consent__reopen[data-estro-consent-open]');
-    const analyticsToggle = dialog?.querySelector('[data-estro-cat="analytics"]');
-    const marketingToggle = dialog?.querySelector('[data-estro-cat="marketing"]');
+    const reopenBtn = document.querySelector('.sutil-consent__reopen[data-sutil-consent-open]');
+    const analyticsToggle = dialog?.querySelector('[data-sutil-cat="analytics"]');
+    const marketingToggle = dialog?.querySelector('[data-sutil-cat="marketing"]');
     let lastTriggerEl = null;
     let pointerDownOnBackdrop = false;
 
     function readCookie() {
-      const match = document.cookie.match(/(?:^|; )estro_consent=([^;]+)/);
+      const match = document.cookie.match(/(?:^|; )sutil_consent=([^;]+)/);
       if (!match) {
         return null;
       }
@@ -43,7 +43,7 @@
       const payload = encodeURIComponent(JSON.stringify(state));
       const maxAge = Math.max(1, Math.round(days)) * 86400;
       const secure = window.location.protocol === 'https:' ? '; Secure' : '';
-      document.cookie = `estro_consent=${payload}; Path=${cookiePath}; Max-Age=${maxAge}; SameSite=Lax${secure}`;
+      document.cookie = `sutil_consent=${payload}; Path=${cookiePath}; Max-Age=${maxAge}; SameSite=Lax${secure}`;
     }
 
     function closeDialog(restoreTarget) {
@@ -66,8 +66,8 @@
     }
 
     function activateDeferredScripts(state) {
-      document.querySelectorAll('script[type="text/plain"][data-estro-consent]').forEach((node) => {
-        const category = node.getAttribute('data-estro-consent');
+      document.querySelectorAll('script[type="text/plain"][data-sutil-consent]').forEach((node) => {
+        const category = node.getAttribute('data-sutil-consent');
         if (category !== 'analytics' && category !== 'marketing') {
           return;
         }
@@ -76,7 +76,7 @@
         }
         const replacement = document.createElement('script');
         Array.from(node.attributes).forEach((attr) => {
-          if (attr.name !== 'type' && attr.name !== 'data-estro-consent') {
+          if (attr.name !== 'type' && attr.name !== 'data-sutil-consent') {
             replacement.setAttribute(attr.name, attr.value);
           }
         });
@@ -103,14 +103,14 @@
 
       if (Array.isArray(window.dataLayer)) {
         window.dataLayer.push({
-          event: 'estro_consent_update',
-          estro_consent_analytics: state.analytics,
-          estro_consent_marketing: state.marketing,
-          estro_consent_version: version,
+          event: 'sutil_consent_update',
+          sutil_consent_analytics: state.analytics,
+          sutil_consent_marketing: state.marketing,
+          sutil_consent_version: version,
         });
       }
 
-      window.dispatchEvent(new CustomEvent('estro-consent:change', { detail: { ...state } }));
+      window.dispatchEvent(new CustomEvent('sutil-consent:change', { detail: { ...state } }));
     }
 
     function syncToggles(state) {
@@ -180,9 +180,9 @@
         return;
       }
 
-      const actionEl = event.target.closest('[data-estro-action]');
+      const actionEl = event.target.closest('[data-sutil-action]');
       if (actionEl) {
-        const action = actionEl.getAttribute('data-estro-action');
+        const action = actionEl.getAttribute('data-sutil-action');
         if (action === 'accept') {
           applyChoice(Boolean(analyticsToggle), Boolean(marketingToggle));
         } else if (action === 'reject') {
@@ -197,7 +197,7 @@
         return;
       }
 
-      const openTrigger = event.target.closest('[data-estro-consent-open]');
+      const openTrigger = event.target.closest('[data-sutil-consent-open]');
       if (openTrigger) {
         openPreferences(openTrigger);
       }
@@ -214,7 +214,7 @@
       pointerDownOnBackdrop = false;
     });
 
-    window.EstroConsent = {
+    window.SutilConsent = {
       get: () => readCookie(),
       has: (category) => {
         if (category === 'necessary') return true;
@@ -229,8 +229,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEstroConsent, { once: true });
+    document.addEventListener('DOMContentLoaded', initSutilConsent, { once: true });
   } else {
-    initEstroConsent();
+    initSutilConsent();
   }
 })();

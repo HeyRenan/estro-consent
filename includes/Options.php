@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroConsent;
+namespace SutilConsent;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -49,10 +49,9 @@ final class Options
             'cookie_days'       => 180,
             'consent_version'   => 1,
             'hide_for_logged'   => false,
-            'custom_css'        => '',
         ];
 
-        $filtered = apply_filters('estro_consent_defaults', $base);
+        $filtered = apply_filters('sutil_consent_defaults', $base);
 
         return is_array($filtered) ? array_merge($base, $filtered) : $base;
     }
@@ -65,16 +64,16 @@ final class Options
     public static function defaultCopy(): array
     {
         return [
-            'title'          => __('We respect your privacy', 'estro-consent'),
-            'description'    => __('We use cookies to improve your experience, measure traffic, and personalize content.', 'estro-consent'),
-            'accept_label'   => __('Accept all', 'estro-consent'),
-            'reject_label'   => __('Reject non-essential', 'estro-consent'),
-            'prefs_label'    => __('Preferences', 'estro-consent'),
-            'save_label'     => __('Save preferences', 'estro-consent'),
-            'policy_label'   => __('Privacy Policy', 'estro-consent'),
-            'analytics_desc' => __('Helps us understand how visitors interact with the site.', 'estro-consent'),
-            'marketing_desc' => __('Used to deliver relevant ads and measure campaign results.', 'estro-consent'),
-            'reopen_label'   => __('Cookie settings', 'estro-consent'),
+            'title'          => __('We respect your privacy', 'sutil-consent'),
+            'description'    => __('We use cookies to improve your experience, measure traffic, and personalize content.', 'sutil-consent'),
+            'accept_label'   => __('Accept all', 'sutil-consent'),
+            'reject_label'   => __('Reject non-essential', 'sutil-consent'),
+            'prefs_label'    => __('Preferences', 'sutil-consent'),
+            'save_label'     => __('Save preferences', 'sutil-consent'),
+            'policy_label'   => __('Privacy Policy', 'sutil-consent'),
+            'analytics_desc' => __('Helps us understand how visitors interact with the site.', 'sutil-consent'),
+            'marketing_desc' => __('Used to deliver relevant ads and measure campaign results.', 'sutil-consent'),
+            'reopen_label'   => __('Cookie settings', 'sutil-consent'),
         ];
     }
 
@@ -102,9 +101,9 @@ final class Options
      */
     public static function get(): array
     {
-        $saved = get_option(ESTRO_CONSENT_OPTION, null);
+        $saved = get_option(SUTIL_CONSENT_OPTION, null);
         $options = (is_array($saved) && $saved !== []) ? self::sanitize($saved) : self::defaults();
-        $filtered = apply_filters('estro_consent_options', $options);
+        $filtered = apply_filters('sutil_consent_options', $options);
 
         if (is_array($filtered) && $filtered !== $options) {
             return self::sanitize($filtered);
@@ -168,7 +167,6 @@ final class Options
             'cookie_days'       => self::clampInt($input['cookie_days'] ?? null, 1, 365, (int) $defaults['cookie_days']),
             'consent_version'   => self::clampInt($input['consent_version'] ?? null, 1, 999, (int) $defaults['consent_version']),
             'hide_for_logged'   => self::sanitizeBool($input, 'hide_for_logged', (bool) $defaults['hide_for_logged']),
-            'custom_css'        => Styles::sanitizeCss(self::scalarString($input['custom_css'] ?? null)),
         ];
     }
 
@@ -188,11 +186,6 @@ final class Options
         }
 
         return esc_url_raw($trimmed);
-    }
-
-    public static function sanitizeCss(string $css): string
-    {
-        return Styles::sanitizeCss($css);
     }
 
     public static function contrastColor(string $hexColor, string $light = '#ffffff', string $dark = '#0f172a'): string

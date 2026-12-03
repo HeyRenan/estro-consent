@@ -31,7 +31,7 @@ jobs:
         run: |
           find . -name '*.php' -print0 | xargs -0 -n1 php -l
           node --check assets/admin.js
-          node --check assets/estro-consent.js
+          node --check assets/sutil-consent.js
           php tests/run.php
 
       - name: Verify tag matches plugin version
@@ -39,10 +39,10 @@ jobs:
           TAG_VER="${GITHUB_REF_NAME#v}"
           php -r '
           $tag = $argv[1];
-          $plugin = file_get_contents("estro-consent.php");
+          $plugin = file_get_contents("sutil-consent.php");
           $readme = file_get_contents("readme.txt");
           preg_match("/^\s*\*\s*Version:\s*([^\s]+)/m", $plugin, $hdrVer);
-          preg_match("/define\(\x27ESTRO_CONSENT_VERSION\x27,\s*\x27([^\x27]+)\x27\)/", $plugin, $constVer);
+          preg_match("/define\(\x27SUTIL_CONSENT_VERSION\x27,\s*\x27([^\x27]+)\x27\)/", $plugin, $constVer);
           preg_match("/^Stable tag:\s*([^\s]+)/m", $readme, $stableVer);
           if (($hdrVer[1] ?? "") !== $tag || ($constVer[1] ?? "") !== $tag || ($stableVer[1] ?? "") !== $tag) {
               fwrite(STDERR, "Tag $tag does not match plugin versions.\n");
@@ -53,14 +53,14 @@ jobs:
 
       - name: Build release ZIP
         run: |
-          git archive --format=zip --prefix=estro-consent/ HEAD -o estro-consent.zip
-          unzip -l estro-consent.zip
-          ! unzip -l estro-consent.zip | grep -qE 'estro-consent/(\.github|\.wordpress-org|docs|tests)/'
+          git archive --format=zip --prefix=sutil-consent/ HEAD -o sutil-consent.zip
+          unzip -l sutil-consent.zip
+          ! unzip -l sutil-consent.zip | grep -qE 'sutil-consent/(\.github|\.wordpress-org|docs|tests)/'
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$GITHUB_REF_NAME" estro-consent.zip \
-            --title "Estro Consent $GITHUB_REF_NAME" \
+          gh release create "$GITHUB_REF_NAME" sutil-consent.zip \
+            --title "Sutil Consent $GITHUB_REF_NAME" \
             --generate-notes

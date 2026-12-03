@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroConsent;
+namespace SutilConsent;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -60,11 +60,32 @@ final class Styles
     }
 
     /**
-     * Strip HTML tags, comments, and unsafe CSS directives iteratively.
+     * Build a scoped CSS custom-property block.
+     *
+     * @param array<mixed, mixed> $vars
      */
-    public static function sanitizeCss(string $css): string
+    public static function buildInlineVars(string $selector, array $vars): string
     {
-        $clean = mb_substr($css, 0, 10000);
+        $declarations = '';
+        foreach ($vars as $prop => $val) {
+            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
+                continue;
+            }
+            $safeVal = str_replace(['<', '>', '{', '}', ';'], '', self::sanitizeVarValue((string) $val));
+            if ($safeVal !== '') {
+                $declarations .= $prop . ': ' . $safeVal . ';';
+            }
+        }
+
+        return $selector . '{' . $declarations . '}';
+    }
+
+    /**
+     * Strip HTML tags, comments, and unsafe CSS directives iteratively from a custom property value.
+     */
+    private static function sanitizeVarValue(string $value): string
+    {
+        $clean = mb_substr($value, 0, 1000);
         $stripped = preg_replace('/<script\b[^>]*>[\s\S]*?<\/script>/i', '', $clean);
         if (is_string($stripped)) {
             $clean = $stripped;
@@ -96,34 +117,6 @@ final class Styles
         } while ($clean !== $previous);
 
         return trim($clean);
-    }
-
-    /**
-     * Build a scoped CSS custom-property block with optional sanitized custom CSS.
-     *
-     * @param array<mixed, mixed> $vars
-     */
-    public static function buildInlineVars(string $selector, array $vars, string $customCss = ''): string
-    {
-        $declarations = '';
-        foreach ($vars as $prop => $val) {
-            if (!is_string($prop) || !preg_match('/^--[a-zA-Z0-9-]+$/', $prop) || !is_scalar($val)) {
-                continue;
-            }
-            $safeVal = str_replace(['<', '>', '{', '}', ';'], '', self::sanitizeCss((string) $val));
-            if ($safeVal !== '') {
-                $declarations .= $prop . ': ' . $safeVal . ';';
-            }
-        }
-
-        $inlineCss = $selector . '{' . $declarations . '}';
-        $cleanCustom = self::sanitizeCss($customCss);
-
-        if ($cleanCustom !== '') {
-            $inlineCss .= "\n" . $cleanCustom;
-        }
-
-        return $inlineCss;
     }
 
     private static function decodeCssEscapes(string $css): string

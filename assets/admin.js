@@ -1,5 +1,5 @@
 (() => {
-  function initEstroConsentAdmin() {
+  function initSutilConsentAdmin() {
   function contrastColor(hex, light = '#ffffff', dark = '#0f172a') {
     const clean = (hex || '').replace('#', '').trim();
     const full = clean.length === 3
@@ -33,10 +33,10 @@
     return '';
   }
 
-  const form = document.getElementById('estro-consent-form');
-  const preview = document.getElementById('estro-consent-preview');
-  const viewport = document.getElementById('eco_preview_viewport');
-  const banner = document.getElementById('eco_preview_banner');
+  const form = document.getElementById('sutil-consent-form');
+  const preview = document.getElementById('sutil-consent-preview');
+  const viewport = document.getElementById('sco_preview_viewport');
+  const banner = document.getElementById('sco_preview_banner');
 
   if (!form || !preview || !banner) {
     return;
@@ -51,33 +51,33 @@
     // Keep fallback labels if attribute JSON is malformed.
   }
 
-  const layoutBadge = document.getElementById('eco_preview_layout_badge');
-  const previewNotice = document.getElementById('eco_preview_notice');
-  const previewReopen = document.getElementById('eco_preview_reopen');
-  const previewReopenLabel = document.getElementById('eco_preview_reopen_label');
-  const previewTitle = document.getElementById('eco_preview_title');
-  const previewDesc = document.getElementById('eco_preview_desc');
-  const previewPolicy = document.getElementById('eco_preview_policy');
-  const previewAccept = document.getElementById('eco_preview_accept');
-  const previewReject = document.getElementById('eco_preview_reject');
-  const previewPrefs = document.getElementById('eco_preview_prefs');
+  const layoutBadge = document.getElementById('sco_preview_layout_badge');
+  const previewNotice = document.getElementById('sco_preview_notice');
+  const previewReopen = document.getElementById('sco_preview_reopen');
+  const previewReopenLabel = document.getElementById('sco_preview_reopen_label');
+  const previewTitle = document.getElementById('sco_preview_title');
+  const previewDesc = document.getElementById('sco_preview_desc');
+  const previewPolicy = document.getElementById('sco_preview_policy');
+  const previewAccept = document.getElementById('sco_preview_accept');
+  const previewReject = document.getElementById('sco_preview_reject');
+  const previewPrefs = document.getElementById('sco_preview_prefs');
 
-  const enabledInput = document.getElementById('eco_enabled');
-  const titleInput = document.getElementById('eco_title');
-  const descInput = document.getElementById('eco_description');
-  const policyLabelInput = document.getElementById('eco_policy_label');
-  const policyUrlInput = document.getElementById('eco_policy_url');
-  const bgColorInput = document.getElementById('eco_bg_color');
-  const accentColorInput = document.getElementById('eco_accent_color');
-  const showRejectInput = document.getElementById('eco_show_reject');
-  const acceptInput = document.getElementById('eco_accept_label');
-  const rejectInput = document.getElementById('eco_reject_label');
-  const prefsInput = document.getElementById('eco_prefs_label');
-  const saveInput = document.getElementById('eco_save_label');
-  const analyticsToggle = document.getElementById('eco_analytics_enabled');
-  const marketingToggle = document.getElementById('eco_marketing_enabled');
-  const showReopenInput = document.getElementById('eco_show_reopen');
-  const reopenLabelInput = document.getElementById('eco_reopen_label');
+  const enabledInput = document.getElementById('sco_enabled');
+  const titleInput = document.getElementById('sco_title');
+  const descInput = document.getElementById('sco_description');
+  const policyLabelInput = document.getElementById('sco_policy_label');
+  const policyUrlInput = document.getElementById('sco_policy_url');
+  const bgColorInput = document.getElementById('sco_bg_color');
+  const accentColorInput = document.getElementById('sco_accent_color');
+  const showRejectInput = document.getElementById('sco_show_reject');
+  const acceptInput = document.getElementById('sco_accept_label');
+  const rejectInput = document.getElementById('sco_reject_label');
+  const prefsInput = document.getElementById('sco_prefs_label');
+  const saveInput = document.getElementById('sco_save_label');
+  const analyticsToggle = document.getElementById('sco_analytics_enabled');
+  const marketingToggle = document.getElementById('sco_marketing_enabled');
+  const showReopenInput = document.getElementById('sco_show_reopen');
+  const reopenLabelInput = document.getElementById('sco_reopen_label');
 
   const positionField = form.querySelector('[data-position-field]');
   const rejectLabelField = form.querySelector('[data-reject-label-field]');
@@ -155,16 +155,16 @@
     reopenField?.classList.toggle('is-muted', !showReopen);
     reopenLabelField?.classList.toggle('is-muted', !showReopen);
 
-    preview.style.setProperty('--eco-bg', bgColor);
-    preview.style.setProperty('--eco-text', textColor);
-    preview.style.setProperty('--eco-muted', mutedColor);
-    preview.style.setProperty('--eco-border', borderColor);
-    preview.style.setProperty('--eco-accent', accentColor);
-    preview.style.setProperty('--eco-accent-text', accentText);
-    preview.style.setProperty('--eco-radius', `${radius}px`);
+    preview.style.setProperty('--sco-bg', bgColor);
+    preview.style.setProperty('--sco-text', textColor);
+    preview.style.setProperty('--sco-muted', mutedColor);
+    preview.style.setProperty('--sco-border', borderColor);
+    preview.style.setProperty('--sco-accent', accentColor);
+    preview.style.setProperty('--sco-accent-text', accentText);
+    preview.style.setProperty('--sco-radius', `${radius}px`);
 
-    banner.className = 'eco-banner';
-    banner.classList.add(`eco-banner--${layout}`, `eco-banner--${position}`);
+    banner.className = 'sco-banner';
+    banner.classList.add(`sco-banner--${layout}`, `sco-banner--${position}`);
 
     const enabled = Boolean(enabledInput?.checked);
     banner.classList.toggle('is-dimmed', !enabled);
@@ -198,7 +198,7 @@
     }
     if (previewReopen && previewReopenLabel) {
       previewReopen.hidden = !showReopen;
-      previewReopen.className = `eco-reopen-preview eco-reopen-preview--${reopenPos}`;
+      previewReopen.className = `sco-reopen-preview sco-reopen-preview--${reopenPos}`;
       previewReopenLabel.textContent = (reopenLabelInput?.value || '').trim() || preview.dataset.defaultReopen || 'Cookie settings';
     }
 
@@ -226,8 +226,8 @@
         radiusRadio.checked = true;
       }
 
-      setColorField('eco_bg_color', preset.bg_color || '#ffffff');
-      setColorField('eco_accent_color', preset.accent_color || '#0f172a');
+      setColorField('sco_bg_color', preset.bg_color || '#ffffff');
+      setColorField('sco_accent_color', preset.accent_color || '#0f172a');
 
       updatePreview();
     });
@@ -239,7 +239,7 @@
       document.querySelectorAll('[data-preview-mode]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn === modeBtn ? 'true' : 'false');
       });
-      viewport?.classList.toggle('eco-preview-viewport--mobile', mode === 'mobile');
+      viewport?.classList.toggle('sco-preview-viewport--mobile', mode === 'mobile');
       updatePreview();
     });
   });
@@ -294,7 +294,6 @@
       'cookie_days',
       'consent_version',
       'hide_for_logged',
-      'custom_css',
     ];
     const exportBtn = transferWrap.querySelector('[data-transfer-export]');
     const importBtn = transferWrap.querySelector('[data-transfer-import]');
@@ -329,18 +328,17 @@
         save_label: saveInput?.value || '',
         policy_label: policyLabelInput?.value || '',
         analytics_enabled: toggle('analytics_enabled'),
-        analytics_desc: document.getElementById('eco_analytics_desc')?.value || '',
+        analytics_desc: document.getElementById('sco_analytics_desc')?.value || '',
         marketing_enabled: toggle('marketing_enabled'),
-        marketing_desc: document.getElementById('eco_marketing_desc')?.value || '',
+        marketing_desc: document.getElementById('sco_marketing_desc')?.value || '',
         gcm_enabled: toggle('gcm_enabled'),
         show_reject: toggle('show_reject'),
         show_reopen: toggle('show_reopen'),
         reopen_position: radio('reopen_position', 'left'),
         reopen_label: reopenLabelInput?.value || '',
-        cookie_days: Number(document.getElementById('eco_cookie_days')?.value || 180),
-        consent_version: Number(document.getElementById('eco_consent_version')?.value || 1),
+        cookie_days: Number(document.getElementById('sco_cookie_days')?.value || 180),
+        consent_version: Number(document.getElementById('sco_consent_version')?.value || 1),
         hide_for_logged: toggle('hide_for_logged'),
-        custom_css: document.getElementById('eco_custom_css')?.value || '',
       };
     }
 
@@ -362,10 +360,10 @@
       }
 
       if (typeof data.bg_color === 'string' && expandHex(data.bg_color)) {
-        setColorField('eco_bg_color', expandHex(data.bg_color));
+        setColorField('sco_bg_color', expandHex(data.bg_color));
       }
       if (typeof data.accent_color === 'string' && expandHex(data.accent_color)) {
-        setColorField('eco_accent_color', expandHex(data.accent_color));
+        setColorField('sco_accent_color', expandHex(data.accent_color));
       }
 
       const textCaps = [
@@ -376,8 +374,8 @@
         ['prefs_label', prefsInput, 40],
         ['save_label', saveInput, 40],
         ['policy_label', policyLabelInput, 40],
-        ['analytics_desc', document.getElementById('eco_analytics_desc'), 200],
-        ['marketing_desc', document.getElementById('eco_marketing_desc'), 200],
+        ['analytics_desc', document.getElementById('sco_analytics_desc'), 200],
+        ['marketing_desc', document.getElementById('sco_marketing_desc'), 200],
         ['reopen_label', reopenLabelInput, 40],
       ];
       textCaps.forEach(([key, input, max]) => {
@@ -387,8 +385,8 @@
       });
 
       const numberClamps = [
-        ['cookie_days', document.getElementById('eco_cookie_days'), 1, 365],
-        ['consent_version', document.getElementById('eco_consent_version'), 1, 999],
+        ['cookie_days', document.getElementById('sco_cookie_days'), 1, 365],
+        ['consent_version', document.getElementById('sco_consent_version'), 1, 999],
       ];
       numberClamps.forEach(([key, input, min, max]) => {
         const raw = data[key];
@@ -399,11 +397,6 @@
           input.value = String(val);
         }
       });
-
-      const customCssInput = document.getElementById('eco_custom_css');
-      if (typeof data.custom_css === 'string' && customCssInput) {
-        customCssInput.value = data.custom_css;
-      }
 
       ['enabled', 'analytics_enabled', 'marketing_enabled', 'gcm_enabled', 'show_reject', 'show_reopen', 'hide_for_logged'].forEach((key) => {
         if (typeof data[key] === 'boolean') {
@@ -419,15 +412,15 @@
 
     exportBtn?.addEventListener('click', () => {
       const payload = {
-        plugin: 'estro-consent',
-        version: transferWrap.getAttribute('data-version') || '1.0.0',
+        plugin: 'sutil-consent',
+        version: transferWrap.getAttribute('data-version') || '1.1.0',
         settings: collectPortableSettings(),
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'estro-consent-settings.json';
+      link.download = 'sutil-consent-settings.json';
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -445,10 +438,10 @@
         return;
       }
 
-      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Estro Consent JSON file.';
+      const invalidMsg = transferWrap.getAttribute('data-msg-invalid') || 'Invalid Sutil Consent JSON file.';
       try {
         const parsed = JSON.parse(await file.text());
-        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'estro-consent') {
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed) && typeof parsed.plugin === 'string' && parsed.plugin !== 'sutil-consent') {
           showTransferStatus(invalidMsg, true);
           return;
         }
@@ -492,8 +485,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initEstroConsentAdmin, { once: true });
+    document.addEventListener('DOMContentLoaded', initSutilConsentAdmin, { once: true });
   } else {
-    initEstroConsentAdmin();
+    initSutilConsentAdmin();
   }
 })();

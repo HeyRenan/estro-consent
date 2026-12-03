@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace EstroConsent;
+namespace SutilConsent;
 
 if (!defined('ABSPATH')) {
     exit;
@@ -15,7 +15,7 @@ final class ConsentRenderer
         add_action('wp_head', [$this, 'renderConsentModeHead'], 1);
         add_action('wp_enqueue_scripts', [$this, 'enqueueAssets']);
         add_action('wp_footer', [$this, 'renderBanner']);
-        add_shortcode('estro_consent_manage', [$this, 'renderManageShortcode']);
+        add_shortcode('sutil_consent_manage', [$this, 'renderManageShortcode']);
     }
 
     /**
@@ -34,7 +34,7 @@ final class ConsentRenderer
             $shouldRender = false;
         }
 
-        return (bool) apply_filters('estro_consent_should_render', $shouldRender, $options);
+        return (bool) apply_filters('sutil_consent_should_render', $shouldRender, $options);
     }
 
     public function renderConsentModeHead(): void
@@ -56,7 +56,7 @@ final class ConsentRenderer
             . "  }\n"
             . "  var a = 'denied', m = 'denied', hasSaved = false;\n"
             . "  try {\n"
-            . "    var match = document.cookie.match(/(?:^|; )estro_consent=([^;]+)/);\n"
+            . "    var match = document.cookie.match(/(?:^|; )sutil_consent=([^;]+)/);\n"
             . "    if (match) {\n"
             . "      var parsed = JSON.parse(decodeURIComponent(match[1]));\n"
             . "      if (parsed && Number(parsed.v) === {$version}) {\n"
@@ -80,7 +80,7 @@ final class ConsentRenderer
             . "  window.gtag('consent', 'default', payload);\n"
             . "})();";
 
-        wp_print_inline_script_tag($script, ['id' => 'estro-consent-gcm']);
+        wp_print_inline_script_tag($script, ['id' => 'sutil-consent-gcm']);
     }
 
     public function enqueueAssets(): void
@@ -92,10 +92,10 @@ final class ConsentRenderer
         }
 
         wp_enqueue_style(
-            'estro-consent-styles',
-            ESTRO_CONSENT_URL . 'assets/estro-consent.css',
+            'sutil-consent-styles',
+            SUTIL_CONSENT_URL . 'assets/sutil-consent.css',
             [],
-            ESTRO_CONSENT_VERSION
+            SUTIL_CONSENT_VERSION
         );
 
         $bg = (string) $options['bg_color'];
@@ -106,29 +106,29 @@ final class ConsentRenderer
         $accentText = Styles::contrastColor($accent);
 
         $vars = [
-            '--eco-bg'          => $bg,
-            '--eco-text'        => $text,
-            '--eco-muted'       => $muted,
-            '--eco-border'      => $border,
-            '--eco-accent'      => $accent,
-            '--eco-accent-text' => $accentText,
-            '--eco-radius'      => ((int) $options['radius']) . 'px',
+            '--sco-bg'          => $bg,
+            '--sco-text'        => $text,
+            '--sco-muted'       => $muted,
+            '--sco-border'      => $border,
+            '--sco-accent'      => $accent,
+            '--sco-accent-text' => $accentText,
+            '--sco-radius'      => ((int) $options['radius']) . 'px',
         ];
 
-        $filteredVars = apply_filters('estro_consent_css_vars', $vars, $options);
+        $filteredVars = apply_filters('sutil_consent_css_vars', $vars, $options);
         if (is_array($filteredVars)) {
             $vars = $filteredVars;
         }
 
-        $inlineCss = Styles::buildInlineVars(':root', $vars, (string) ($options['custom_css'] ?? ''));
+        $inlineCss = Styles::buildInlineVars(':root', $vars);
 
-        wp_add_inline_style('estro-consent-styles', $inlineCss);
+        wp_add_inline_style('sutil-consent-styles', $inlineCss);
 
         wp_enqueue_script(
-            'estro-consent-script',
-            ESTRO_CONSENT_URL . 'assets/estro-consent.js',
+            'sutil-consent-script',
+            SUTIL_CONSENT_URL . 'assets/sutil-consent.js',
             [],
-            ESTRO_CONSENT_VERSION,
+            SUTIL_CONSENT_VERSION,
             [
                 'in_footer' => true,
                 'strategy'  => 'defer',
@@ -168,7 +168,7 @@ final class ConsentRenderer
         if ($rawPolicyUrl === '') {
             $rawPolicyUrl = (string) get_privacy_policy_url();
         }
-        $policyUrl = Options::sanitizePolicyUrl((string) apply_filters('estro_consent_policy_url', $rawPolicyUrl, $options));
+        $policyUrl = Options::sanitizePolicyUrl((string) apply_filters('sutil_consent_policy_url', $rawPolicyUrl, $options));
 
         $analyticsEnabled = !empty($options['analytics_enabled']);
         $marketingEnabled = !empty($options['marketing_enabled']);
@@ -176,31 +176,31 @@ final class ConsentRenderer
         $marketingDesc = $copy['marketing_desc'];
 
         $bannerClasses = [
-            'estro-consent',
-            'estro-consent--' . $layout,
-            'estro-consent--' . $position,
+            'sutil-consent',
+            'sutil-consent--' . $layout,
+            'sutil-consent--' . $position,
         ];
         ?>
         <aside
             class="<?php echo esc_attr(implode(' ', $bannerClasses)); ?>"
             role="region"
-            aria-label="<?php esc_attr_e('Cookie consent', 'estro-consent'); ?>"
-            data-estro-consent
-            data-estro-consent-banner
+            aria-label="<?php esc_attr_e('Cookie consent', 'sutil-consent'); ?>"
+            data-sutil-consent
+            data-sutil-consent-banner
             data-version="<?php echo esc_attr((string) $version); ?>"
             data-days="<?php echo esc_attr((string) $days); ?>"
             data-cookie-path="<?php echo esc_attr($cookiePath); ?>"
             data-gcm="<?php echo esc_attr($gcm); ?>"
             hidden
         >
-            <div class="estro-consent__inner">
-                <div class="estro-consent__content">
-                    <p class="estro-consent__title"><?php echo esc_html($title); ?></p>
+            <div class="sutil-consent__inner">
+                <div class="sutil-consent__content">
+                    <p class="sutil-consent__title"><?php echo esc_html($title); ?></p>
                     <?php if ($description !== '' || $policyUrl !== '') : ?>
-                        <p class="estro-consent__desc">
+                        <p class="sutil-consent__desc">
                             <?php echo esc_html($description); ?>
                             <?php if ($policyUrl !== '') : ?>
-                                <a class="estro-consent__policy" href="<?php echo esc_url($policyUrl); ?>" target="_blank" rel="noopener noreferrer">
+                                <a class="sutil-consent__policy" href="<?php echo esc_url($policyUrl); ?>" target="_blank" rel="noopener noreferrer">
                                     <?php echo esc_html($policyLabel); ?>
                                 </a>
                             <?php endif; ?>
@@ -208,89 +208,89 @@ final class ConsentRenderer
                     <?php endif; ?>
                 </div>
 
-                <div class="estro-consent__actions">
-                    <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="open-prefs">
+                <div class="sutil-consent__actions">
+                    <button type="button" class="sutil-consent__btn sutil-consent__btn--secondary" data-sutil-action="open-prefs">
                         <?php echo esc_html($prefsLabel); ?>
                     </button>
                     <?php if (!empty($options['show_reject'])) : ?>
-                        <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="reject">
+                        <button type="button" class="sutil-consent__btn sutil-consent__btn--secondary" data-sutil-action="reject">
                             <?php echo esc_html($rejectLabel); ?>
                         </button>
                     <?php endif; ?>
-                    <button type="button" class="estro-consent__btn estro-consent__btn--primary" data-estro-action="accept">
+                    <button type="button" class="sutil-consent__btn sutil-consent__btn--primary" data-sutil-action="accept">
                         <?php echo esc_html($acceptLabel); ?>
                     </button>
                 </div>
             </div>
         </aside>
 
-        <dialog class="estro-consent__dialog" id="estro-consent-dialog" aria-labelledby="estro-consent-dialog-title">
-            <div class="estro-consent__dialog-box">
-                <div class="estro-consent__dialog-head">
-                    <h2 id="estro-consent-dialog-title" class="estro-consent__dialog-title"><?php echo esc_html($prefsLabel); ?></h2>
-                    <button type="button" class="estro-consent__dialog-close" data-estro-action="close-dialog" aria-label="<?php esc_attr_e('Close preferences', 'estro-consent'); ?>">
+        <dialog class="sutil-consent__dialog" id="sutil-consent-dialog" aria-labelledby="sutil-consent-dialog-title">
+            <div class="sutil-consent__dialog-box">
+                <div class="sutil-consent__dialog-head">
+                    <h2 id="sutil-consent-dialog-title" class="sutil-consent__dialog-title"><?php echo esc_html($prefsLabel); ?></h2>
+                    <button type="button" class="sutil-consent__dialog-close" data-sutil-action="close-dialog" aria-label="<?php esc_attr_e('Close preferences', 'sutil-consent'); ?>">
                         &times;
                     </button>
                 </div>
 
-                <div class="estro-consent__categories">
-                    <div class="estro-consent__cat">
-                        <div class="estro-consent__cat-info">
-                            <strong><?php esc_html_e('Necessary', 'estro-consent'); ?></strong>
-                            <p><?php esc_html_e('Essential for security, session integrity, and storing your consent choice.', 'estro-consent'); ?></p>
+                <div class="sutil-consent__categories">
+                    <div class="sutil-consent__cat">
+                        <div class="sutil-consent__cat-info">
+                            <strong><?php esc_html_e('Necessary', 'sutil-consent'); ?></strong>
+                            <p><?php esc_html_e('Essential for security, session integrity, and storing your consent choice.', 'sutil-consent'); ?></p>
                         </div>
-                        <span class="estro-consent__cat-badge"><?php esc_html_e('Always active', 'estro-consent'); ?></span>
+                        <span class="sutil-consent__cat-badge"><?php esc_html_e('Always active', 'sutil-consent'); ?></span>
                     </div>
 
                     <?php if ($analyticsEnabled) : ?>
-                        <div class="estro-consent__cat estro-consent__cat--toggle">
-                            <div class="estro-consent__cat-info">
-                                <strong id="estro-consent-cat-analytics-label"><?php esc_html_e('Analytics', 'estro-consent'); ?></strong>
-                                <p id="estro-consent-cat-analytics-desc"><?php echo esc_html($analyticsDesc); ?></p>
+                        <div class="sutil-consent__cat sutil-consent__cat--toggle">
+                            <div class="sutil-consent__cat-info">
+                                <strong id="sutil-consent-cat-analytics-label"><?php esc_html_e('Analytics', 'sutil-consent'); ?></strong>
+                                <p id="sutil-consent-cat-analytics-desc"><?php echo esc_html($analyticsDesc); ?></p>
                             </div>
-                            <label class="estro-consent__switch" for="estro-consent-cat-analytics">
+                            <label class="sutil-consent__switch" for="sutil-consent-cat-analytics">
                                 <input
                                     type="checkbox"
-                                    id="estro-consent-cat-analytics"
-                                    data-estro-cat="analytics"
-                                    aria-labelledby="estro-consent-cat-analytics-label"
-                                    aria-describedby="estro-consent-cat-analytics-desc"
+                                    id="sutil-consent-cat-analytics"
+                                    data-sutil-cat="analytics"
+                                    aria-labelledby="sutil-consent-cat-analytics-label"
+                                    aria-describedby="sutil-consent-cat-analytics-desc"
                                 >
-                                <span class="estro-consent__switch-track" aria-hidden="true"></span>
+                                <span class="sutil-consent__switch-track" aria-hidden="true"></span>
                             </label>
                         </div>
                     <?php endif; ?>
 
                     <?php if ($marketingEnabled) : ?>
-                        <div class="estro-consent__cat estro-consent__cat--toggle">
-                            <div class="estro-consent__cat-info">
-                                <strong id="estro-consent-cat-marketing-label"><?php esc_html_e('Marketing', 'estro-consent'); ?></strong>
-                                <p id="estro-consent-cat-marketing-desc"><?php echo esc_html($marketingDesc); ?></p>
+                        <div class="sutil-consent__cat sutil-consent__cat--toggle">
+                            <div class="sutil-consent__cat-info">
+                                <strong id="sutil-consent-cat-marketing-label"><?php esc_html_e('Marketing', 'sutil-consent'); ?></strong>
+                                <p id="sutil-consent-cat-marketing-desc"><?php echo esc_html($marketingDesc); ?></p>
                             </div>
-                            <label class="estro-consent__switch" for="estro-consent-cat-marketing">
+                            <label class="sutil-consent__switch" for="sutil-consent-cat-marketing">
                                 <input
                                     type="checkbox"
-                                    id="estro-consent-cat-marketing"
-                                    data-estro-cat="marketing"
-                                    aria-labelledby="estro-consent-cat-marketing-label"
-                                    aria-describedby="estro-consent-cat-marketing-desc"
+                                    id="sutil-consent-cat-marketing"
+                                    data-sutil-cat="marketing"
+                                    aria-labelledby="sutil-consent-cat-marketing-label"
+                                    aria-describedby="sutil-consent-cat-marketing-desc"
                                 >
-                                <span class="estro-consent__switch-track" aria-hidden="true"></span>
+                                <span class="sutil-consent__switch-track" aria-hidden="true"></span>
                             </label>
                         </div>
                     <?php endif; ?>
                 </div>
 
-                <div class="estro-consent__dialog-foot">
-                    <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="reject">
+                <div class="sutil-consent__dialog-foot">
+                    <button type="button" class="sutil-consent__btn sutil-consent__btn--secondary" data-sutil-action="reject">
                         <?php echo esc_html($rejectLabel); ?>
                     </button>
                     <?php if ($analyticsEnabled || $marketingEnabled) : ?>
-                        <button type="button" class="estro-consent__btn estro-consent__btn--secondary" data-estro-action="save">
+                        <button type="button" class="sutil-consent__btn sutil-consent__btn--secondary" data-sutil-action="save">
                             <?php echo esc_html($saveLabel); ?>
                         </button>
                     <?php endif; ?>
-                    <button type="button" class="estro-consent__btn estro-consent__btn--primary" data-estro-action="accept">
+                    <button type="button" class="sutil-consent__btn sutil-consent__btn--primary" data-sutil-action="accept">
                         <?php echo esc_html($acceptLabel); ?>
                     </button>
                 </div>
@@ -300,12 +300,12 @@ final class ConsentRenderer
         <?php if (!empty($options['show_reopen'])) : ?>
             <button
                 type="button"
-                class="estro-consent__reopen estro-consent__reopen--<?php echo esc_attr((string) $options['reopen_position']); ?>"
-                data-estro-consent-open
+                class="sutil-consent__reopen sutil-consent__reopen--<?php echo esc_attr((string) $options['reopen_position']); ?>"
+                data-sutil-consent-open
                 aria-label="<?php echo esc_attr($reopenLabel); ?>"
                 hidden
             >
-                <svg class="estro-consent__reopen-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <svg class="sutil-consent__reopen-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
                     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                     <path d="m9 12 2 2 4-4"/>
                 </svg>
@@ -316,7 +316,7 @@ final class ConsentRenderer
     }
 
     /**
-     * Render inline manage-consent button via [estro_consent_manage] shortcode.
+     * Render inline manage-consent button via [sutil_consent_manage] shortcode.
      *
      * @param array<string, mixed>|string $atts
      */
@@ -327,14 +327,14 @@ final class ConsentRenderer
             return '';
         }
 
-        $parsed = shortcode_atts(['label' => ''], is_array($atts) ? $atts : [], 'estro_consent_manage');
+        $parsed = shortcode_atts(['label' => ''], is_array($atts) ? $atts : [], 'sutil_consent_manage');
         $label = trim((string) ($parsed['label'] ?? ''));
         if ($label === '') {
             $label = Options::resolveCopy($options)['reopen_label'];
         }
 
         return sprintf(
-            '<button type="button" class="estro-consent__manage-link" data-estro-consent-open>%s</button>',
+            '<button type="button" class="sutil-consent__manage-link" data-sutil-consent-open>%s</button>',
             esc_html($label)
         );
     }
