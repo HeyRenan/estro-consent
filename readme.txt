@@ -49,7 +49,7 @@ Increment **Consent version** in **Settings -> Sutil Consent** and save. Any vis
 == Changelog ==
 
 = 1.1.0 =
-* Rebranded from Estro Consent to **Sutil Consent** (`sutil-consent`) to align with the Sutil suite and avoid trademark conflicts.
+* Rebranded to **Sutil Consent** (`sutil-consent`) under the Sutil plugin suite.
 * Removed the Custom CSS field to comply with WordPress.org arbitrary code guidelines.
 * Removed bundled translation files so translations are managed via translate.wordpress.org.
 
