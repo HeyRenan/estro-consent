@@ -1,6 +1,6 @@
-# Contributing to Estro Consent
+# Contributing to Sutil Consent
 
-Thanks for helping improve Estro Consent!
+Thanks for helping improve Sutil Consent!
 
 ## Principles
 
@@ -15,7 +15,7 @@ Run all checks before opening a pull request:
 ```bash
 find . -name '*.php' -print0 | xargs -0 -n1 php -l
 node --check assets/admin.js
-node --check assets/estro-consent.js
+node --check assets/sutil-consent.js
 php tests/run.php
 ```
 
